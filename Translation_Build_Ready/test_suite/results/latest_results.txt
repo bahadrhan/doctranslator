@@ -1,0 +1,33 @@
+test_docx_icon_extractor_normalize_and_xml_helpers (__main__.DocxXmlHelperTests.test_docx_icon_extractor_normalize_and_xml_helpers) ... ok
+test_header_footer_contexts_are_paragraph_specific (__main__.DocxXmlHelperTests.test_header_footer_contexts_are_paragraph_specific) ... ok
+test_replacer_and_caption_pure_helpers (__main__.DocxXmlHelperTests.test_replacer_and_caption_pure_helpers) ... ok
+test_json_extract_and_replace_round_trip (__main__.JsonBehaviorTests.test_json_extract_and_replace_round_trip) ... ok
+test_json_translation_applier_accepts_simplified_paths (__main__.JsonBehaviorTests.test_json_translation_applier_accepts_simplified_paths) ... ok
+test_docm_standalone_language_helpers (__main__.PipelineAndGlossaryHelperTests.test_docm_standalone_language_helpers) ... ok
+test_glossary_language_helpers_and_fixed_id (__main__.PipelineAndGlossaryHelperTests.test_glossary_language_helpers_and_fixed_id) ... ok
+test_language_normalizers_match_pipeline_rules (__main__.PipelineAndGlossaryHelperTests.test_language_normalizers_match_pipeline_rules) ... ok
+test_pipeline_move_and_first_existing_helpers (__main__.PipelineAndGlossaryHelperTests.test_pipeline_move_and_first_existing_helpers) ... ok
+test_api_key_provider_reads_configured_file_and_handles_missing_file (__main__.SafeFunctionBehaviorTests.test_api_key_provider_reads_configured_file_and_handles_missing_file) ... ok
+test_character_counter_counts_json_and_docx_zip_text (__main__.SafeFunctionBehaviorTests.test_character_counter_counts_json_and_docx_zip_text) ... ok
+test_cleanup_manager_archives_and_deletes_artifacts (__main__.SafeFunctionBehaviorTests.test_cleanup_manager_archives_and_deletes_artifacts) ... ok
+test_docx_and_docm_extraction_helpers (__main__.SafeFunctionBehaviorTests.test_docx_and_docm_extraction_helpers) ... ok
+test_email_url_duplicate_removal_and_logging (__main__.SafeFunctionBehaviorTests.test_email_url_duplicate_removal_and_logging) ... ok
+test_file_path_relinker_patches_supported_language_markers (__main__.SafeFunctionBehaviorTests.test_file_path_relinker_patches_supported_language_markers) ... ok
+test_filter_modules_remove_replaced_and_residual_entries (__main__.SafeFunctionBehaviorTests.test_filter_modules_remove_replaced_and_residual_entries) ... ok
+test_logger_writer_forwards_non_empty_lines_only (__main__.SafeFunctionBehaviorTests.test_logger_writer_forwards_non_empty_lines_only) ... ok
+test_no_unsafe_dynamic_code_or_shell_injection_patterns (__main__.SafeFunctionBehaviorTests.test_no_unsafe_dynamic_code_or_shell_injection_patterns) ... ok
+test_translator_token_helpers_and_item_io (__main__.SafeFunctionBehaviorTests.test_translator_token_helpers_and_item_io) ... ok
+test_version_metadata_exists (__main__.SafeFunctionBehaviorTests.test_version_metadata_exists) ... ok
+test_word_com_modules_include_cleanup_calls (__main__.SafeFunctionBehaviorTests.test_word_com_modules_include_cleanup_calls) ... ok
+test_all_functions_methods_and_classes_are_visible (__main__.StaticReleaseTests.test_all_functions_methods_and_classes_are_visible) ... ok
+test_all_python_files_parse (__main__.StaticReleaseTests.test_all_python_files_parse) ... ok
+test_all_release_modules_import (__main__.StaticReleaseTests.test_all_release_modules_import) ... ok
+test_api_surface_inventory_is_complete (__main__.StaticReleaseTests.test_api_surface_inventory_is_complete) ... ok
+test_release_folder_and_requirements_exist (__main__.StaticReleaseTests.test_release_folder_and_requirements_exist) ... ok
+test_requirements_are_importable (__main__.StaticReleaseTests.test_requirements_are_importable) ... ok
+test_third_party_imports_are_declared_in_requirements (__main__.StaticReleaseTests.test_third_party_imports_are_declared_in_requirements) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 3.600s
+
+OK

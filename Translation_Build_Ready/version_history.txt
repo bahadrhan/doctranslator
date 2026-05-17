@@ -1,0 +1,29 @@
+[1.0.0] 17.07.2025 14:18:34,10 - initial
+[1.1.0] 17.07.2025 16:21:28,43 - none glossary is added as function
+[1.2.0] 18.07.2025 11:11:38,02 - language addition, progress bar is seperated and updated, multiple language support to transalte at the same time.
+[1.2.1] 24.07.2025 12:07:49,23 - API Key Update
+[1.2.2] 05.08.2025  9:36:50,08 - Gencahce error fixed
+[1.2.2] 07.08.2025 13:14:41,90 - Correction on Paths
+[1.2.2] 07.08.2025 15:00:27,19 - modification for docx path problems
+[1.2.3] 12.08.2025 19:40:40,47 - v1.2.3
+[1.2.4] 12.08.2025 20:10:36,66 - local path correction
+[1.2.3] 14.08.2025  8:53:54,08 - version for baramundi 
+[1.3.0] 19.08.2025 10:59:15,76 - Docx changes and main process optimization
+[1.3.1] 20.08.2025 12:29:57,08 - correction target lang EN problem
+[1.3.2] 02.09.2025 13:45:38,32 - new version no change
+[1.3.3] 10.09.2025 12:21:17,69 - correction of text box error and header error in docx translation
+
+[2.0.0] 23.10.2025 17:24:09,99 - UI update, translation logic has changed, glossary options are extended
+<<<<<<< HEAD
+[2.0.1] 24.11.2025 11:11:46,62 - toggle log data
+=======
+[2.0.1] 16.12.2025 11:22:27,16 - stable version for new windows update
+>>>>>>> debug1
+[2.0.2] 20.01.2026 16:17:58,07 - correction of image linking
+[2.0.3] 09.03.2026 10:28:47,84 - languages are added. HR, GA, MT
+[2.0.4] 09.03.2026 11:32:45,32 - gloassary maanger updated
+[2.0.5] 27.04.2026 10:27:02,60 - corection of power 3NAC problem 
+[2.0.6] 28.04.2026 16:34:18,77 - correction of glossary(US-English), header problem
+[2.0.7] 06.05.2026 10:56:40,68 - process correction, last page error, archive errors
+[2.0.8] 06.05.2026 15:18:19,88 - process improvement
+[2.1.0] 11.05.2026  9:24:36,88 - Glossary management added. Deepl glossaries are now being replaced and if a lot, deleted before translation. 

@@ -1,0 +1,4781 @@
+{
+  "created_at": "2026-05-11T07:13:07.072759+00:00",
+  "python": "3.11.0 (main, Oct 24 2022, 18:26:48) [MSC v.1933 64 bit (AMD64)]",
+  "repo_root": ".",
+  "build_root": ".\\Translation_Build_Ready",
+  "release_dir": ".\\Translation_Build_Ready\\translation_release",
+  "requirements": {
+    "deepl": "deepl==1.17.0",
+    "pandas": "pandas==2.2.2",
+    "openpyxl": "openpyxl==3.1.2",
+    "tqdm": "tqdm==4.66.2",
+    "pywin32": "pywin32>=307",
+    "rapidfuzz": "rapidfuzz==3.6.1",
+    "fuzzywuzzy": "fuzzywuzzy==0.18.0",
+    "requests": "requests==2.32.3",
+    "lxml": "lxml==5.2.2",
+    "python-docx": "python-docx==1.1.0"
+  },
+  "third_party_imports": {
+    "deepl": [
+      "deepl_glossary_deleter.py:9",
+      "extraction.py:7",
+      "glossary_manager.py:14",
+      "test_docm.py:44",
+      "translation_ui_full.py:3",
+      "translator.py:12",
+      "translator_old.py:6"
+    ],
+    "lxml": [
+      "docm_caption_4.py:5",
+      "docm_extract_icon_1.py:5",
+      "docm_replace_all_5.py:13",
+      "docm_replace_icon_2.py:8",
+      "docx_caption_4.py:5",
+      "docx_extract_all_3.py:6",
+      "docx_extract_icon_1.py:8",
+      "docx_replace_all_5.py:12"
+    ],
+    "docx": [
+      "docm_extract_all_3.py:6",
+      "docm_replace_all_5.py:12",
+      "docm_replace_icon_2.py:4",
+      "docx_extract_all_3.py:4",
+      "docx_replace_all_5.py:9",
+      "docx_replace_icon_2.py:14"
+    ],
+    "tqdm": [
+      "docm_extract_all_3.py:7",
+      "docm_replace_all_5.py:14",
+      "docm_replace_icon_2.py:6",
+      "docx_replace_all_5.py:10",
+      "docx_replace_icon_2.py:16",
+      "extraction.py:6",
+      "replace.py:5",
+      "translator_old.py:5"
+    ],
+    "fuzzywuzzy": [
+      "docm_replace_icon_2.py:5",
+      "docx_replace_icon_2.py:15"
+    ],
+    "pandas": [
+      "glossary_manager.py:11",
+      "test_docm.py:24",
+      "translation_ui_full.py:2"
+    ],
+    "rapidfuzz": [
+      "replace.py:6"
+    ],
+    "win32com": [
+      "word_automation.py:206"
+    ],
+    "win32process": [
+      "word_automation.py:30"
+    ]
+  },
+  "api_surface": {
+    "totals": {
+      "files": 36,
+      "classes": 34,
+      "functions": 77,
+      "methods": 362
+    },
+    "modules": [
+      {
+        "module": "translation_release",
+        "file": "translation_release\\__init__.py",
+        "functions": [],
+        "classes": []
+      },
+      {
+        "module": "translation_release._version",
+        "file": "translation_release\\_version.py",
+        "functions": [],
+        "classes": []
+      },
+      {
+        "module": "translation_release.api_key_provider",
+        "file": "translation_release\\api_key_provider.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "APIKeyProvider",
+            "line": 5,
+            "methods": [
+              {
+                "name": "get_key",
+                "line": 10,
+                "args": [
+                  "cls"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.character_counter",
+        "file": "translation_release\\character_counter.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "CharacterCounter",
+            "line": 7,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 15,
+                "args": [
+                  "self",
+                  "filepaths"
+                ],
+                "async": false
+              },
+              {
+                "name": "count_characters_docm",
+                "line": 18,
+                "args": [
+                  "self",
+                  "filepath"
+                ],
+                "async": false
+              },
+              {
+                "name": "count_characters_docx",
+                "line": 32,
+                "args": [
+                  "self",
+                  "filepath"
+                ],
+                "async": false
+              },
+              {
+                "name": "count_characters_json",
+                "line": 46,
+                "args": [
+                  "self",
+                  "filepath"
+                ],
+                "async": false
+              },
+              {
+                "name": "count_all",
+                "line": 69,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.cleanup_manager",
+        "file": "translation_release\\cleanup_manager.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "CleanupManager",
+            "line": 12,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 19,
+                "args": [
+                  "self",
+                  "enabled",
+                  "base_dir",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "_move_with_overwrite",
+                "line": 66,
+                "args": [
+                  "src",
+                  "dst",
+                  "retries",
+                  "delay"
+                ],
+                "async": false
+              },
+              {
+                "name": "_timestamp",
+                "line": 88,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_creationflags",
+                "line": 92,
+                "args": [],
+                "async": false
+              },
+              {
+                "name": "_running_process_ids",
+                "line": 98,
+                "args": [
+                  "image_name"
+                ],
+                "async": false
+              },
+              {
+                "name": "snapshot_background_processes",
+                "line": 129,
+                "args": [
+                  "process_names"
+                ],
+                "async": false
+              },
+              {
+                "name": "kill_background_processes",
+                "line": 137,
+                "args": [
+                  "before_snapshot",
+                  "process_names",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "_delete_artifact",
+                "line": 196,
+                "args": [
+                  "path",
+                  "deleted",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "_cleanup_logs_except_translation_log",
+                "line": 212,
+                "args": [
+                  "logs_dir",
+                  "deleted",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "cleanup_after_error",
+                "line": 222,
+                "args": [
+                  "output_dir",
+                  "input_paths",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "finalize_process_folder",
+                "line": 285,
+                "args": [
+                  "process_dir",
+                  "archive_dir",
+                  "cleanup_enabled",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "finalize_stale_process_folders",
+                "line": 333,
+                "args": [
+                  "output_dir",
+                  "cleanup_enabled",
+                  "verbose"
+                ],
+                "async": false
+              },
+              {
+                "name": "_remove_empty_parent",
+                "line": 366,
+                "args": [
+                  "path"
+                ],
+                "async": false
+              },
+              {
+                "name": "handle_artifacts",
+                "line": 374,
+                "args": [
+                  "self",
+                  "artifacts",
+                  "extra_logs"
+                ],
+                "async": false
+              },
+              {
+                "name": "cleanup_on_stop",
+                "line": 447,
+                "args": [
+                  "output_dir",
+                  "input_paths",
+                  "verbose"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.deepl_glossary_deleter",
+        "file": "translation_release\\deepl_glossary_deleter.py",
+        "functions": [
+          {
+            "name": "_print_results",
+            "line": 171,
+            "args": [
+              "results",
+              "dry_run",
+              "remaining",
+              "verbose"
+            ],
+            "async": false
+          },
+          {
+            "name": "_build_parser",
+            "line": 204,
+            "args": [],
+            "async": false
+          },
+          {
+            "name": "main",
+            "line": 236,
+            "args": [
+              "argv"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "GlossaryDeleteResult",
+            "line": 20,
+            "methods": []
+          },
+          {
+            "name": "DeepLGlossaryDeleter",
+            "line": 29,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 32,
+                "args": [
+                  "self",
+                  "api_key",
+                  "api_key_file"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_api_key",
+                "line": 40,
+                "args": [
+                  "api_key",
+                  "api_key_file"
+                ],
+                "async": false
+              },
+              {
+                "name": "_attr",
+                "line": 59,
+                "args": [
+                  "glossary",
+                  "*names"
+                ],
+                "async": false
+              },
+              {
+                "name": "glossary_id",
+                "line": 68,
+                "args": [
+                  "cls",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "glossary_name",
+                "line": 75,
+                "args": [
+                  "cls",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "source_lang",
+                "line": 80,
+                "args": [
+                  "cls",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "target_lang",
+                "line": 85,
+                "args": [
+                  "cls",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "list_glossaries",
+                "line": 89,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "find_glossaries",
+                "line": 92,
+                "args": [
+                  "self",
+                  "glossary_ids",
+                  "name_contains",
+                  "source_lang",
+                  "target_lang"
+                ],
+                "async": false
+              },
+              {
+                "name": "delete_glossary",
+                "line": 123,
+                "args": [
+                  "self",
+                  "glossary",
+                  "dry_run"
+                ],
+                "async": false
+              },
+              {
+                "name": "delete_matching",
+                "line": 138,
+                "args": [
+                  "self",
+                  "glossary_ids",
+                  "name_contains",
+                  "source_lang",
+                  "target_lang",
+                  "dry_run",
+                  "repeat_until_empty",
+                  "max_rounds"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_caption_4",
+        "file": "translation_release\\docm_caption_4.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "CleanCaptionReplacer",
+            "line": 14,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 15,
+                "args": [
+                  "self",
+                  "docm_path",
+                  "json_map_path",
+                  "output_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_text",
+                "line": 24,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 32,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_fuzzy_lookup",
+                "line": 43,
+                "args": [
+                  "self",
+                  "text",
+                  "cutoff"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_full_text",
+                "line": 50,
+                "args": [
+                  "self",
+                  "p"
+                ],
+                "async": false
+              },
+              {
+                "name": "_close_word_document_if_open",
+                "line": 53,
+                "args": [
+                  "self",
+                  "file_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_postprocess_spacing",
+                "line": 60,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "replace_captions",
+                "line": 64,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_emailurlcheck_6",
+        "file": "translation_release\\docm_emailurlcheck_6.py",
+        "functions": [
+          {
+            "name": "remove_duplicated_patterns",
+            "line": 9,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "log_removed",
+            "line": 20,
+            "args": [
+              "logfile",
+              "context",
+              "original",
+              "cleaned",
+              "removed"
+            ],
+            "async": false
+          },
+          {
+            "name": "ensure_closed_and_get_doc",
+            "line": 28,
+            "args": [
+              "word",
+              "file_path"
+            ],
+            "async": false
+          },
+          {
+            "name": "process_docm_inplace",
+            "line": 41,
+            "args": [
+              "file_in",
+              "logfile"
+            ],
+            "async": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "translation_release.docm_extract_all_3",
+        "file": "translation_release\\docm_extract_all_3.py",
+        "functions": [
+          {
+            "name": "clean_control_chars",
+            "line": 13,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "remove_leading_numbers",
+            "line": 16,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "remove_word_trailing_digits",
+            "line": 21,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "is_meaningful",
+            "line": 24,
+            "args": [
+              "fragment"
+            ],
+            "async": false
+          },
+          {
+            "name": "extract_sizes_from_text",
+            "line": 27,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "normalize_for_match",
+            "line": 30,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "strip_icon_tokens",
+            "line": 44,
+            "args": [
+              "norm_text"
+            ],
+            "async": false
+          },
+          {
+            "name": "has_meaningful_text",
+            "line": 48,
+            "args": [
+              "norm_text"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DocmExtractorClean",
+            "line": 52,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 53,
+                "args": [
+                  "self",
+                  "input_docm_path",
+                  "output_json_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_spacing",
+                "line": 63,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_from_header_footer_table",
+                "line": 66,
+                "args": [
+                  "self",
+                  "table",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_from_header_footer_part",
+                "line": 79,
+                "args": [
+                  "self",
+                  "part",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_headers_footers",
+                "line": 85,
+                "args": [
+                  "self",
+                  "doc"
+                ],
+                "async": false
+              },
+              {
+                "name": "convert_docm_to_docx",
+                "line": 100,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_from_paragraph",
+                "line": 108,
+                "args": [
+                  "self",
+                  "para",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_from_python_docx_paragraph",
+                "line": 131,
+                "args": [
+                  "self",
+                  "para",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_shapes_text",
+                "line": 152,
+                "args": [
+                  "self",
+                  "shapes",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract",
+                "line": 189,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_json",
+                "line": 241,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "cleanup_temp_docx",
+                "line": 247,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "reduce_by_icon_tokenized",
+                "line": 251,
+                "args": [
+                  "self",
+                  "icon_tokenized_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_removal_log",
+                "line": 283,
+                "args": [
+                  "self",
+                  "log_path"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_extract_icon_1",
+        "file": "translation_release\\docm_extract_icon_1.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocmIconExtractor",
+            "line": 23,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 24,
+                "args": [
+                  "self",
+                  "input_docm",
+                  "output_json"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize",
+                "line": 34,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "convert_docm_to_docx",
+                "line": 39,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_paragraph_xml",
+                "line": 50,
+                "args": [
+                  "self",
+                  "p",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract",
+                "line": 73,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_json",
+                "line": 95,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "cleanup",
+                "line": 101,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 106,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_process",
+        "file": "translation_release\\docm_process.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocmProcessPipeline",
+            "line": 32,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 33,
+                "args": [
+                  "self",
+                  "input_docm",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id",
+                  "skip_existing",
+                  "verbose",
+                  "output_dir",
+                  "progress_hook",
+                  "cleanup_enabled",
+                  "stop_flag"
+                ],
+                "async": false
+              },
+              {
+                "name": "_notify",
+                "line": 91,
+                "args": [
+                  "self",
+                  "label"
+                ],
+                "async": false
+              },
+              {
+                "name": "_should_stop",
+                "line": 98,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_init_paths",
+                "line": 107,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_move_with_overwrite",
+                "line": 126,
+                "args": [
+                  "src",
+                  "dst",
+                  "retries",
+                  "delay"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_source_lang",
+                "line": 151,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_target_lang",
+                "line": 169,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translated_output_stem",
+                "line": 179,
+                "args": [
+                  "cls",
+                  "base_name",
+                  "source_lang",
+                  "target_lang"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 198,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_replace_all_5",
+        "file": "translation_release\\docm_replace_all_5.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocmTranslator",
+            "line": 26,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 27,
+                "args": [
+                  "self",
+                  "input_docm_path",
+                  "translation_json_path",
+                  "output_docm_path",
+                  "target_lang"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 63,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_lang_code",
+                "line": 104,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_infer_target_lang",
+                "line": 110,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_side_doc_id",
+                "line": 127,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_patch_side_doc_ids_inplace",
+                "line": 142,
+                "args": [
+                  "self",
+                  "document_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_rename_logs",
+                "line": 157,
+                "args": [
+                  "self",
+                  "translator"
+                ],
+                "async": false
+              },
+              {
+                "name": "_convert_docm_to_docx",
+                "line": 189,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_convert_docx_to_docm",
+                "line": 210,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_cleanup_temp_file",
+                "line": 231,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_save_untranslated_log",
+                "line": 245,
+                "args": [
+                  "self",
+                  "path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_save_match_log",
+                "line": 254,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 262,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_clean_segment_text",
+                "line": 292,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_split_sentence_segments",
+                "line": 302,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_segment_is_translatable",
+                "line": 335,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_register_segment_translations",
+                "line": 346,
+                "args": [
+                  "self",
+                  "original",
+                  "translation"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translation_is_effectively_original",
+                "line": 369,
+                "args": [
+                  "self",
+                  "original",
+                  "translation"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_label_prefix",
+                "line": 375,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_text",
+                "line": 384,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_make_key",
+                "line": 403,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_fuzzy_key_search",
+                "line": 411,
+                "args": [
+                  "self",
+                  "key"
+                ],
+                "async": false
+              },
+              {
+                "name": "_ensure_proper_spacing",
+                "line": 423,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_is_header_footer_context",
+                "line": 446,
+                "args": [
+                  "self",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_text_direct_only",
+                "line": 461,
+                "args": [
+                  "self",
+                  "text",
+                  "match_type_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_text",
+                "line": 501,
+                "args": [
+                  "self",
+                  "text",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_part_is_linked_to_previous",
+                "line": 555,
+                "args": [
+                  "part"
+                ],
+                "async": false
+              },
+              {
+                "name": "_get_header_footer_part_by_label",
+                "line": 561,
+                "args": [
+                  "self",
+                  "section",
+                  "kind",
+                  "label"
+                ],
+                "async": false
+              },
+              {
+                "name": "_resolve_linked_header_footer_part",
+                "line": 584,
+                "args": [
+                  "self",
+                  "sections",
+                  "section_idx",
+                  "kind",
+                  "label"
+                ],
+                "async": false
+              },
+              {
+                "name": "_header_footer_part_key",
+                "line": 601,
+                "args": [
+                  "self",
+                  "part"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_parts",
+                "line": 607,
+                "args": [
+                  "self",
+                  "sections",
+                  "section_idx",
+                  "seen"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_context_candidates",
+                "line": 641,
+                "args": [
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_table_paragraphs",
+                "line": 649,
+                "args": [
+                  "self",
+                  "table",
+                  "context_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_paragraphs",
+                "line": 663,
+                "args": [
+                  "self",
+                  "part",
+                  "context_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_paragraph_has_field",
+                "line": 673,
+                "args": [
+                  "self",
+                  "paragraph"
+                ],
+                "async": false
+              },
+              {
+                "name": "_paragraph_like_node_has_field",
+                "line": 686,
+                "args": [
+                  "self",
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_has_nested_paragraph",
+                "line": 697,
+                "args": [
+                  "self",
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_local_name",
+                "line": 704,
+                "args": [
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_runs_in_this_paragraph",
+                "line": 707,
+                "args": [
+                  "self",
+                  "p_node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_field_aware_text_nodes",
+                "line": 726,
+                "args": [
+                  "self",
+                  "p_node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_strip_field_result_from_translation",
+                "line": 768,
+                "args": [
+                  "translated",
+                  "field_result"
+                ],
+                "async": false
+              },
+              {
+                "name": "_strip_trailing_match_chars",
+                "line": 780,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_set_text_nodes",
+                "line": 786,
+                "args": [
+                  "self",
+                  "nodes",
+                  "new_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_field_aware_paragraph",
+                "line": 797,
+                "args": [
+                  "self",
+                  "p_node",
+                  "filename",
+                  "ctx_prefix",
+                  "body_idx",
+                  "p_idx",
+                  "direct_only"
+                ],
+                "async": false
+              },
+              {
+                "name": "_apply_bullet_number_prefix",
+                "line": 873,
+                "args": [
+                  "self",
+                  "original_text",
+                  "translated_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_text_in_paragraph",
+                "line": 892,
+                "args": [
+                  "self",
+                  "paragraph",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_document",
+                "line": 914,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_count_elements",
+                "line": 956,
+                "args": [
+                  "self",
+                  "doc"
+                ],
+                "async": false
+              },
+              {
+                "name": "_count_table_elements",
+                "line": 977,
+                "args": [
+                  "self",
+                  "table"
+                ],
+                "async": false
+              },
+              {
+                "name": "_bytes_might_have_shapes",
+                "line": 989,
+                "args": [
+                  "self",
+                  "blob"
+                ],
+                "async": false
+              },
+              {
+                "name": "_texts_localname",
+                "line": 992,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local"
+                ],
+                "async": false
+              },
+              {
+                "name": "_set_texts_localname",
+                "line": 999,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local",
+                  "new_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_paragraph_like_node",
+                "line": 1012,
+                "args": [
+                  "self",
+                  "p_node",
+                  "filename",
+                  "ctx_prefix",
+                  "body_idx",
+                  "p_idx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_shapes_via_zip",
+                "line": 1058,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_table_with_progress",
+                "line": 1237,
+                "args": [
+                  "self",
+                  "table",
+                  "pbar"
+                ],
+                "async": false
+              },
+              {
+                "name": "_is_header_footer_xml_name",
+                "line": 1248,
+                "args": [
+                  "self",
+                  "name"
+                ],
+                "async": false
+              },
+              {
+                "name": "_is_header_footer_rels_name",
+                "line": 1256,
+                "args": [
+                  "self",
+                  "name"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_header_footer_xml_root",
+                "line": 1264,
+                "args": [
+                  "self",
+                  "root"
+                ],
+                "async": false
+              },
+              {
+                "name": "_restore_and_translate_headers_footers_from_source",
+                "line": 1312,
+                "args": [
+                  "self",
+                  "source_docx",
+                  "target_docx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_update_fields_and_toc",
+                "line": 1363,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docm_replace_icon_2",
+        "file": "translation_release\\docm_replace_icon_2.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocmIconReplacer",
+            "line": 15,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 16,
+                "args": [
+                  "self",
+                  "docm_path",
+                  "translated_json",
+                  "output_docm",
+                  "min_score"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize",
+                "line": 30,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 35,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "convert_docm_to_docx",
+                "line": 40,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "convert_docx_to_docm",
+                "line": 49,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "has_nonicon_text",
+                "line": 58,
+                "args": [
+                  "self",
+                  "para"
+                ],
+                "async": false
+              },
+              {
+                "name": "copy_run_format",
+                "line": 63,
+                "args": [
+                  "self",
+                  "src",
+                  "dst"
+                ],
+                "async": false
+              },
+              {
+                "name": "replace_in_doc",
+                "line": 76,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_paragraph",
+                "line": 94,
+                "args": [
+                  "self",
+                  "para"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_table",
+                "line": 157,
+                "args": [
+                  "self",
+                  "table"
+                ],
+                "async": false
+              },
+              {
+                "name": "cleanup",
+                "line": 165,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 178,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_texts_localname",
+                "line": 192,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local"
+                ],
+                "async": false
+              },
+              {
+                "name": "_set_texts_localname",
+                "line": 195,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local",
+                  "new_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_bytes_might_have_shapes",
+                "line": 204,
+                "args": [
+                  "self",
+                  "blob"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_shapes_via_zip",
+                "line": 208,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_caption_4",
+        "file": "translation_release\\docx_caption_4.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxCleanCaptionReplacer",
+            "line": 14,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 15,
+                "args": [
+                  "self",
+                  "docx_path",
+                  "json_map_path",
+                  "output_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_text",
+                "line": 23,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 31,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_fuzzy_lookup",
+                "line": 42,
+                "args": [
+                  "self",
+                  "text",
+                  "cutoff"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_full_text",
+                "line": 49,
+                "args": [
+                  "self",
+                  "p"
+                ],
+                "async": false
+              },
+              {
+                "name": "_close_word_document_if_open",
+                "line": 52,
+                "args": [
+                  "self",
+                  "file_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_postprocess_spacing",
+                "line": 59,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "replace_captions",
+                "line": 63,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_emailurlcheck_6",
+        "file": "translation_release\\docx_emailurlcheck_6.py",
+        "functions": [
+          {
+            "name": "remove_duplicated_patterns",
+            "line": 22,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "log_removed",
+            "line": 50,
+            "args": [
+              "logfile",
+              "context",
+              "original",
+              "cleaned",
+              "removed_chunks"
+            ],
+            "async": false
+          },
+          {
+            "name": "ensure_closed_and_get_doc",
+            "line": 60,
+            "args": [
+              "word",
+              "file_path"
+            ],
+            "async": false
+          },
+          {
+            "name": "process_docx_inplace",
+            "line": 77,
+            "args": [
+              "file_in",
+              "logfile"
+            ],
+            "async": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "translation_release.docx_extract_all_3",
+        "file": "translation_release\\docx_extract_all_3.py",
+        "functions": [
+          {
+            "name": "clean_control_chars",
+            "line": 11,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "remove_leading_numbers",
+            "line": 14,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "remove_word_trailing_digits",
+            "line": 19,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "is_meaningful",
+            "line": 22,
+            "args": [
+              "fragment"
+            ],
+            "async": false
+          },
+          {
+            "name": "extract_sizes_from_text",
+            "line": 25,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "normalize_for_match",
+            "line": 28,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "strip_icon_tokens",
+            "line": 41,
+            "args": [
+              "norm_text"
+            ],
+            "async": false
+          },
+          {
+            "name": "has_meaningful_text",
+            "line": 45,
+            "args": [
+              "norm_text"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DocxExtractorClean",
+            "line": 50,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 64,
+                "args": [
+                  "self",
+                  "input_docx_path",
+                  "output_json_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_spacing",
+                "line": 81,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_from_header_footer_table",
+                "line": 84,
+                "args": [
+                  "self",
+                  "table",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_from_header_footer_part",
+                "line": 95,
+                "args": [
+                  "self",
+                  "part",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_headers_footers",
+                "line": 102,
+                "args": [
+                  "self",
+                  "doc"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_shapes_text",
+                "line": 118,
+                "args": [
+                  "self",
+                  "shapes",
+                  "ctx_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_header_footer_shapes_com",
+                "line": 150,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_from_paragraph",
+                "line": 164,
+                "args": [
+                  "self",
+                  "para",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_emit_text_like_paragraph",
+                "line": 194,
+                "args": [
+                  "self",
+                  "text",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_bytes_might_have_shapes",
+                "line": 209,
+                "args": [
+                  "blob"
+                ],
+                "async": false
+              },
+              {
+                "name": "_texts_localname",
+                "line": 215,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local"
+                ],
+                "async": false
+              },
+              {
+                "name": "_emit_dml_paragraph_local",
+                "line": 218,
+                "args": [
+                  "self",
+                  "a_p_node",
+                  "ctx_prefix",
+                  "filename",
+                  "body_idx",
+                  "p_idx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_extract_textboxes_via_zip",
+                "line": 227,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract",
+                "line": 327,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_json",
+                "line": 376,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "reduce_by_icon_tokenized",
+                "line": 382,
+                "args": [
+                  "self",
+                  "icon_tokenized_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "reduce_by_icon_tokenized_icons_only",
+                "line": 414,
+                "args": [
+                  "self",
+                  "icon_tokenized_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_removal_log",
+                "line": 449,
+                "args": [
+                  "self",
+                  "log_path"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_extract_icon_1",
+        "file": "translation_release\\docx_extract_icon_1.py",
+        "functions": [
+          {
+            "name": "_run_has_real_image",
+            "line": 22,
+            "args": [
+              "run_elem"
+            ],
+            "async": false
+          },
+          {
+            "name": "_run_is_textbox_anchor",
+            "line": 27,
+            "args": [
+              "run_elem"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DocxIconExtractor",
+            "line": 31,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 32,
+                "args": [
+                  "self",
+                  "input_docx",
+                  "output_json"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize",
+                "line": 41,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_paragraph_xml",
+                "line": 46,
+                "args": [
+                  "self",
+                  "p",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract",
+                "line": 80,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_json",
+                "line": 104,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 109,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_filter",
+        "file": "translation_release\\docx_filter.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxFilterAllExtracted",
+            "line": 8,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 9,
+                "args": [
+                  "self",
+                  "replacements_log_path",
+                  "all_extracted_path",
+                  "output_json_path",
+                  "removed_log_path",
+                  "similarity_threshold"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize",
+                "line": 24,
+                "args": [
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "filter",
+                "line": 36,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 97,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_process",
+        "file": "translation_release\\docx_process.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxProcessPipeline",
+            "line": 45,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 46,
+                "args": [
+                  "self",
+                  "input_docx",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id",
+                  "skip_existing",
+                  "verbose",
+                  "output_dir",
+                  "progress_hook",
+                  "cleanup_enabled",
+                  "stop_flag"
+                ],
+                "async": false
+              },
+              {
+                "name": "_notify",
+                "line": 101,
+                "args": [
+                  "self",
+                  "label"
+                ],
+                "async": false
+              },
+              {
+                "name": "_should_stop",
+                "line": 108,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_init_paths",
+                "line": 117,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_source_lang",
+                "line": 150,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_target_lang",
+                "line": 167,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translated_output_stem",
+                "line": 178,
+                "args": [
+                  "cls",
+                  "base_name",
+                  "source_lang",
+                  "target_lang"
+                ],
+                "async": false
+              },
+              {
+                "name": "_move_with_overwrite",
+                "line": 197,
+                "args": [
+                  "src",
+                  "dst",
+                  "retries",
+                  "delay"
+                ],
+                "async": false
+              },
+              {
+                "name": "_first_existing",
+                "line": 221,
+                "args": [
+                  "*candidates"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 227,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_replace_all_5",
+        "file": "translation_release\\docx_replace_all_5.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxTranslator",
+            "line": 18,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 22,
+                "args": [
+                  "self",
+                  "input_docx_path",
+                  "translation_json_path",
+                  "output_docx_path",
+                  "target_lang",
+                  "log_dir"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_lang_code",
+                "line": 49,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_infer_target_lang",
+                "line": 54,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_side_doc_id",
+                "line": 67,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 80,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_save_untranslated_log",
+                "line": 97,
+                "args": [
+                  "self",
+                  "path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_save_match_log",
+                "line": 104,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_default_log_path",
+                "line": 110,
+                "args": [
+                  "self",
+                  "suffix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_temp_artifact_path",
+                "line": 117,
+                "args": [
+                  "self",
+                  "docx_path",
+                  "suffix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 123,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_clean_segment_text",
+                "line": 143,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_split_sentence_segments",
+                "line": 151,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_segment_is_translatable",
+                "line": 179,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_register_segment_translations",
+                "line": 187,
+                "args": [
+                  "self",
+                  "original",
+                  "translation"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translation_is_effectively_original",
+                "line": 209,
+                "args": [
+                  "self",
+                  "original",
+                  "translation"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_label_prefix",
+                "line": 214,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_text",
+                "line": 218,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_make_key",
+                "line": 234,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_fuzzy_key_search",
+                "line": 240,
+                "args": [
+                  "self",
+                  "key"
+                ],
+                "async": false
+              },
+              {
+                "name": "_ensure_proper_spacing",
+                "line": 245,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_apply_bullet_number_prefix",
+                "line": 269,
+                "args": [
+                  "self",
+                  "original_text",
+                  "translated_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_lookup_translation",
+                "line": 287,
+                "args": [
+                  "self",
+                  "text",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_strip_trailing_match_chars",
+                "line": 313,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_translate_text",
+                "line": 318,
+                "args": [
+                  "self",
+                  "text",
+                  "context",
+                  "log_untranslated"
+                ],
+                "async": false
+              },
+              {
+                "name": "_para_has_drawing",
+                "line": 345,
+                "args": [
+                  "self",
+                  "paragraph"
+                ],
+                "async": false
+              },
+              {
+                "name": "_paragraph_like_node_has_field",
+                "line": 352,
+                "args": [
+                  "self",
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_has_nested_paragraph",
+                "line": 362,
+                "args": [
+                  "self",
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_local_name",
+                "line": 369,
+                "args": [
+                  "node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_runs_in_this_paragraph",
+                "line": 372,
+                "args": [
+                  "self",
+                  "p_node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_field_aware_text_nodes",
+                "line": 391,
+                "args": [
+                  "self",
+                  "p_node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_strip_field_result_from_translation",
+                "line": 433,
+                "args": [
+                  "translated",
+                  "field_result"
+                ],
+                "async": false
+              },
+              {
+                "name": "_set_text_nodes",
+                "line": 445,
+                "args": [
+                  "self",
+                  "nodes",
+                  "new_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_field_aware_paragraph",
+                "line": 456,
+                "args": [
+                  "self",
+                  "p_node",
+                  "filename",
+                  "ctx_prefix",
+                  "body_idx",
+                  "p_idx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_part_is_linked_to_previous",
+                "line": 504,
+                "args": [
+                  "part"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_parts",
+                "line": 510,
+                "args": [
+                  "self",
+                  "section",
+                  "section_idx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_context_candidates",
+                "line": 525,
+                "args": [
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_table_paragraphs",
+                "line": 531,
+                "args": [
+                  "self",
+                  "table",
+                  "context_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_iter_header_footer_paragraphs",
+                "line": 542,
+                "args": [
+                  "self",
+                  "part",
+                  "context_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_run_has_drawing_or_field",
+                "line": 551,
+                "args": [
+                  "self",
+                  "run"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_text_in_run_group",
+                "line": 563,
+                "args": [
+                  "self",
+                  "runs",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_text_in_paragraph_preserving_drawings",
+                "line": 587,
+                "args": [
+                  "self",
+                  "paragraph",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_text_in_paragraph",
+                "line": 616,
+                "args": [
+                  "self",
+                  "paragraph",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_document",
+                "line": 642,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_count_elements",
+                "line": 665,
+                "args": [
+                  "self",
+                  "doc"
+                ],
+                "async": false
+              },
+              {
+                "name": "_count_table_elements",
+                "line": 675,
+                "args": [
+                  "self",
+                  "table"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_table_with_progress",
+                "line": 684,
+                "args": [
+                  "self",
+                  "table",
+                  "pbar"
+                ],
+                "async": false
+              },
+              {
+                "name": "_bytes_might_have_shapes",
+                "line": 697,
+                "args": [
+                  "blob"
+                ],
+                "async": false
+              },
+              {
+                "name": "_texts_localname",
+                "line": 700,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local"
+                ],
+                "async": false
+              },
+              {
+                "name": "_set_texts_localname",
+                "line": 703,
+                "args": [
+                  "self",
+                  "node",
+                  "tag_local",
+                  "new_text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_paragraph_like_node",
+                "line": 712,
+                "args": [
+                  "self",
+                  "p_node",
+                  "filename",
+                  "ctx_prefix",
+                  "body_idx",
+                  "p_idx"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_side_doc_id_in_p_node",
+                "line": 753,
+                "args": [
+                  "self",
+                  "p_node"
+                ],
+                "async": false
+              },
+              {
+                "name": "_patch_side_doc_ids_in_xml_root",
+                "line": 788,
+                "args": [
+                  "self",
+                  "root"
+                ],
+                "async": false
+              },
+              {
+                "name": "patch_side_doc_ids_inplace",
+                "line": 796,
+                "args": [
+                  "cls",
+                  "docx_path",
+                  "target_lang",
+                  "temp_dir"
+                ],
+                "async": false
+              },
+              {
+                "name": "_patch_side_doc_ids_inplace",
+                "line": 800,
+                "args": [
+                  "self",
+                  "docx_path",
+                  "target_lang"
+                ],
+                "async": false
+              },
+              {
+                "name": "_process_shapes_via_zip",
+                "line": 833,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_update_fields_and_toc",
+                "line": 884,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.docx_replace_icon_2",
+        "file": "translation_release\\docx_replace_icon_2.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxIconReplacer",
+            "line": 18,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 19,
+                "args": [
+                  "self",
+                  "docx_path",
+                  "translated_json",
+                  "output_docx",
+                  "min_score"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize",
+                "line": 29,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_translation_map",
+                "line": 34,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_has_nonicon_text",
+                "line": 46,
+                "args": [
+                  "self",
+                  "para"
+                ],
+                "async": false
+              },
+              {
+                "name": "_copy_run_format",
+                "line": 58,
+                "args": [
+                  "self",
+                  "src",
+                  "dst"
+                ],
+                "async": false
+              },
+              {
+                "name": "_clear_paragraph",
+                "line": 71,
+                "args": [
+                  "self",
+                  "para"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_paragraph",
+                "line": 83,
+                "args": [
+                  "self",
+                  "para"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_table",
+                "line": 171,
+                "args": [
+                  "self",
+                  "table"
+                ],
+                "async": false
+              },
+              {
+                "name": "_replace_in_doc",
+                "line": 179,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 190,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.extraction",
+        "file": "translation_release\\extraction.py",
+        "functions": [
+          {
+            "name": "strip_leading_symbols",
+            "line": 15,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "is_meaningful_text",
+            "line": 18,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "clean_control_chars",
+            "line": 21,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "preserve_superscripts",
+            "line": 38,
+            "args": [
+              "range_obj"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "FullDocxExtractor",
+            "line": 52,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 53,
+                "args": [
+                  "self",
+                  "input_doc_path",
+                  "output_json_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_spacing",
+                "line": 58,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_text",
+                "line": 61,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "save_json",
+                "line": 135,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          },
+          {
+            "name": "DeepLJSONTranslator",
+            "line": 142,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 143,
+                "args": [
+                  "self",
+                  "input_json_path",
+                  "output_json_path",
+                  "api_key",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id"
+                ],
+                "async": false
+              },
+              {
+                "name": "safe_translate",
+                "line": 152,
+                "args": [
+                  "self",
+                  "text",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "translate_json",
+                "line": 169,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "archive_json_files",
+                "line": 196,
+                "args": [
+                  "original_json_path",
+                  "translated_json_path",
+                  "archive_dir"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.file_path_update",
+        "file": "translation_release\\file_path_update.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocmRelinker",
+            "line": 8,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 9,
+                "args": [
+                  "self",
+                  "docm_path",
+                  "target_seg"
+                ],
+                "async": false
+              },
+              {
+                "name": "_patch_rels_text",
+                "line": 13,
+                "args": [
+                  "self",
+                  "s"
+                ],
+                "async": false
+              },
+              {
+                "name": "relink_only_document_rels",
+                "line": 97,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.filter_all",
+        "file": "translation_release\\filter_all.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "FilterAllExtracted",
+            "line": 9,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 10,
+                "args": [
+                  "self",
+                  "replacements_log_path",
+                  "all_extracted_path",
+                  "output_json_path",
+                  "removed_log_path",
+                  "similarity_threshold"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize",
+                "line": 25,
+                "args": [
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "filter",
+                "line": 37,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 91,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.glossary_manager",
+        "file": "translation_release\\glossary_manager.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "GlossaryManager",
+            "line": 24,
+            "methods": [
+              {
+                "name": "_lang_map",
+                "line": 40,
+                "args": [],
+                "async": false
+              },
+              {
+                "name": "_code_to_column_name",
+                "line": 87,
+                "args": [],
+                "async": false
+              },
+              {
+                "name": "normalize_base",
+                "line": 109,
+                "args": [
+                  "x"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_source_code",
+                "line": 120,
+                "args": [
+                  "x"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_target_code",
+                "line": 129,
+                "args": [
+                  "x"
+                ],
+                "async": false
+              },
+              {
+                "name": "resolve_glossary_id",
+                "line": 140,
+                "args": [
+                  "self",
+                  "glossary_excel",
+                  "source_lang",
+                  "target_lang",
+                  "output_dir",
+                  "name_prefix",
+                  "fixed_glossary_id",
+                  "create_if_needed"
+                ],
+                "async": false
+              },
+              {
+                "name": "_create_or_reuse_glossary_from_excel",
+                "line": 183,
+                "args": [
+                  "self",
+                  "output_dir",
+                  "glossary_xlsx",
+                  "source_lang",
+                  "target_lang",
+                  "deepl_api_key",
+                  "glossary_name_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_create_and_cache_glossary",
+                "line": 266,
+                "args": [
+                  "self",
+                  "translator",
+                  "entries",
+                  "source_code",
+                  "target_code",
+                  "glossary_name_prefix",
+                  "cache",
+                  "cache_key",
+                  "cache_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_delete_existing_glossaries_before_upload",
+                "line": 290,
+                "args": [
+                  "self",
+                  "translator",
+                  "glossary_name_prefix",
+                  "source_code",
+                  "target_code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_delete_managed_glossaries",
+                "line": 317,
+                "args": [
+                  "self",
+                  "translator",
+                  "glossary_name_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_delete_from_list",
+                "line": 328,
+                "args": [
+                  "self",
+                  "translator",
+                  "glossaries"
+                ],
+                "async": false
+              },
+              {
+                "name": "_is_managed_glossary",
+                "line": 342,
+                "args": [
+                  "self",
+                  "glossary",
+                  "glossary_name_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "_is_current_pair_glossary",
+                "line": 347,
+                "args": [
+                  "self",
+                  "glossary",
+                  "glossary_name_prefix",
+                  "source_code",
+                  "target_code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_glossary_attr",
+                "line": 370,
+                "args": [
+                  "glossary",
+                  "*names"
+                ],
+                "async": false
+              },
+              {
+                "name": "_glossary_id",
+                "line": 376,
+                "args": [
+                  "self",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "_glossary_name",
+                "line": 380,
+                "args": [
+                  "self",
+                  "glossary"
+                ],
+                "async": false
+              },
+              {
+                "name": "_remove_cache_entries",
+                "line": 385,
+                "args": [
+                  "cache",
+                  "glossary_xlsx",
+                  "source_code",
+                  "target_code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_looks_like_too_many_glossaries_error",
+                "line": 401,
+                "args": [
+                  "error"
+                ],
+                "async": false
+              },
+              {
+                "name": "_file_hash",
+                "line": 406,
+                "args": [
+                  "p"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_df",
+                "line": 413,
+                "args": [
+                  "df"
+                ],
+                "async": false
+              },
+              {
+                "name": "_detect_column",
+                "line": 420,
+                "args": [
+                  "self",
+                  "columns",
+                  "want_code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_build_entries_from_excel",
+                "line": 431,
+                "args": [
+                  "self",
+                  "xlsx_path",
+                  "source_lang",
+                  "target_lang"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.json_extract",
+        "file": "translation_release\\json_extract.py",
+        "functions": [
+          {
+            "name": "normalize_text",
+            "line": 16,
+            "args": [
+              "s",
+              "preserve_line_breaks",
+              "trim",
+              "unicode_form",
+              "space_around_placeholders"
+            ],
+            "async": false
+          },
+          {
+            "name": "extract_strings_from_json",
+            "line": 71,
+            "args": [
+              "input_path",
+              "output_path"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "TranslationExtractor",
+            "line": 48,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 49,
+                "args": [
+                  "self",
+                  "data"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 53,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_walk",
+                "line": 57,
+                "args": [
+                  "self",
+                  "obj",
+                  "path"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.json_process",
+        "file": "translation_release\\json_process.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "JsonProcessPipeline",
+            "line": 20,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 21,
+                "args": [
+                  "self",
+                  "input_json",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id",
+                  "skip_existing",
+                  "verbose",
+                  "output_dir",
+                  "work_dir",
+                  "progress_hook",
+                  "batch_size",
+                  "max_workers",
+                  "print_perf",
+                  "cleanup_enabled",
+                  "stop_flag"
+                ],
+                "async": false
+              },
+              {
+                "name": "_notify",
+                "line": 93,
+                "args": [
+                  "self",
+                  "label"
+                ],
+                "async": false
+              },
+              {
+                "name": "_should_stop",
+                "line": 99,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_source_lang",
+                "line": 109,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_normalize_target_lang",
+                "line": 119,
+                "args": [
+                  "code"
+                ],
+                "async": false
+              },
+              {
+                "name": "_move_with_overwrite",
+                "line": 128,
+                "args": [
+                  "src",
+                  "dst",
+                  "retries",
+                  "delay"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract",
+                "line": 150,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "translate",
+                "line": 156,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "replace",
+                "line": 172,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "archive",
+                "line": 183,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 202,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.json_replace",
+        "file": "translation_release\\json_replace.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "JSONTranslationApplier",
+            "line": 5,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 6,
+                "args": [
+                  "self",
+                  "input_path",
+                  "trans_path",
+                  "output_path"
+                ],
+                "async": false
+              },
+              {
+                "name": "build_translation_map",
+                "line": 23,
+                "args": [
+                  "self",
+                  "obj"
+                ],
+                "async": false
+              },
+              {
+                "name": "apply_translations",
+                "line": 44,
+                "args": [
+                  "self",
+                  "data",
+                  "tmap"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 78,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.replace",
+        "file": "translation_release\\replace.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DocxFuzzyReplacer",
+            "line": 13,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 14,
+                "args": [
+                  "self",
+                  "input_doc_path",
+                  "output_doc_path",
+                  "translation_json_path",
+                  "threshold"
+                ],
+                "async": false
+              },
+              {
+                "name": "load_translations",
+                "line": 22,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "normalize_text",
+                "line": 31,
+                "args": [
+                  "self",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "extract_and_replace",
+                "line": 34,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_apply_replacement",
+                "line": 114,
+                "args": [
+                  "self",
+                  "range_obj",
+                  "original",
+                  "translated",
+                  "context"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.test_docm",
+        "file": "translation_release\\test_docm.py",
+        "functions": [
+          {
+            "name": "get_lang_map",
+            "line": 52,
+            "args": [],
+            "async": false
+          },
+          {
+            "name": "get_code_to_column_name",
+            "line": 95,
+            "args": [],
+            "async": false
+          },
+          {
+            "name": "normalize_base",
+            "line": 116,
+            "args": [
+              "x",
+              "lang_map"
+            ],
+            "async": false
+          },
+          {
+            "name": "normalize_source_code",
+            "line": 125,
+            "args": [
+              "x",
+              "lang_map"
+            ],
+            "async": false
+          },
+          {
+            "name": "normalize_target_code",
+            "line": 131,
+            "args": [
+              "x",
+              "lang_map"
+            ],
+            "async": false
+          },
+          {
+            "name": "_sha256_bytes",
+            "line": 143,
+            "args": [
+              "b"
+            ],
+            "async": false
+          },
+          {
+            "name": "_file_hash",
+            "line": 146,
+            "args": [
+              "p"
+            ],
+            "async": false
+          },
+          {
+            "name": "_normalize_df",
+            "line": 152,
+            "args": [
+              "df"
+            ],
+            "async": false
+          },
+          {
+            "name": "_detect_column",
+            "line": 159,
+            "args": [
+              "columns",
+              "want_code",
+              "lang_map"
+            ],
+            "async": false
+          },
+          {
+            "name": "build_entries_from_excel",
+            "line": 172,
+            "args": [
+              "xlsx_path",
+              "source_lang",
+              "target_lang"
+            ],
+            "async": false
+          },
+          {
+            "name": "create_or_reuse_glossary_from_excel",
+            "line": 213,
+            "args": [
+              "output_dir",
+              "glossary_xlsx",
+              "source_lang",
+              "target_lang",
+              "deepl_api_key",
+              "glossary_name_prefix"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DocmPipelineTest",
+            "line": 279,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 307,
+                "args": [
+                  "self",
+                  "source_lang",
+                  "target_lang",
+                  "output_folder",
+                  "input_files",
+                  "skip_existing",
+                  "verbose",
+                  "glossary_id",
+                  "glossary_excel",
+                  "create_glossary_from_excel",
+                  "glossary_name_prefix"
+                ],
+                "async": false
+              },
+              {
+                "name": "from_config",
+                "line": 334,
+                "args": [
+                  "cls",
+                  "cfg"
+                ],
+                "async": false
+              },
+              {
+                "name": "run",
+                "line": 350,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_print_header",
+                "line": 387,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_resolve_glossary_id",
+                "line": 405,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_get_deepl_key_via_provider",
+                "line": 428,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.translation_ui_full",
+        "file": "translation_release\\translation_ui_full.py",
+        "functions": [
+          {
+            "name": "run_translation_process",
+            "line": 19,
+            "args": [
+              "api_key",
+              "target_lang",
+              "input_files",
+              "output_folder",
+              "glossary_mode",
+              "file_type",
+              "progress_callback",
+              "finish_callback",
+              "status_callback",
+              "source_lang",
+              "glossary_custom_path",
+              "cleanup_enabled",
+              "stop_flag"
+            ],
+            "async": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "translation_release.TranslationLogger",
+        "file": "translation_release\\TranslationLogger.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "LoggerWriter",
+            "line": 5,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 9,
+                "args": [
+                  "self",
+                  "level"
+                ],
+                "async": false
+              },
+              {
+                "name": "write",
+                "line": 12,
+                "args": [
+                  "self",
+                  "message"
+                ],
+                "async": false
+              },
+              {
+                "name": "flush",
+                "line": 17,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          },
+          {
+            "name": "TranslationLogger",
+            "line": 20,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 21,
+                "args": [
+                  "self",
+                  "output_folder"
+                ],
+                "async": false
+              },
+              {
+                "name": "configure_logger",
+                "line": 31,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "set_output_folder",
+                "line": 42,
+                "args": [
+                  "self",
+                  "new_output_folder"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.translator",
+        "file": "translation_release\\translator.py",
+        "functions": [
+          {
+            "name": "is_meaningful_text",
+            "line": 15,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "_compare_key",
+            "line": 19,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "_looks_like_repairable_label",
+            "line": 28,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "is_effectively_untranslated",
+            "line": 58,
+            "args": [
+              "original",
+              "translated"
+            ],
+            "async": false
+          },
+          {
+            "name": "is_bad_translation",
+            "line": 64,
+            "args": [
+              "s",
+              "src_had_icon",
+              "original"
+            ],
+            "async": false
+          },
+          {
+            "name": "chunk_iterable",
+            "line": 77,
+            "args": [
+              "it",
+              "size"
+            ],
+            "async": false
+          },
+          {
+            "name": "should_translate",
+            "line": 86,
+            "args": [
+              "s"
+            ],
+            "async": false
+          },
+          {
+            "name": "protect_tokens",
+            "line": 107,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "restore_tokens",
+            "line": 114,
+            "args": [
+              "text"
+            ],
+            "async": false
+          },
+          {
+            "name": "_electrical_supply_code_re",
+            "line": 120,
+            "args": [
+              "code"
+            ],
+            "async": false
+          },
+          {
+            "name": "restore_electrical_supply_prefixes",
+            "line": 128,
+            "args": [
+              "original",
+              "translated"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DeepLTranslator",
+            "line": 144,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 145,
+                "args": [
+                  "self",
+                  "api_key",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id",
+                  "batch_size",
+                  "max_workers",
+                  "max_retries"
+                ],
+                "async": false
+              },
+              {
+                "name": "safe_translate",
+                "line": 166,
+                "args": [
+                  "self",
+                  "text",
+                  "context"
+                ],
+                "async": false
+              },
+              {
+                "name": "_safe_translate_batch",
+                "line": 193,
+                "args": [
+                  "self",
+                  "texts"
+                ],
+                "async": false
+              },
+              {
+                "name": "_load_items",
+                "line": 223,
+                "args": [
+                  "path"
+                ],
+                "async": false
+              },
+              {
+                "name": "_dump_items",
+                "line": 235,
+                "args": [
+                  "path",
+                  "items",
+                  "wrapper"
+                ],
+                "async": false
+              },
+              {
+                "name": "_clean_segment_text",
+                "line": 248,
+                "args": [
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_split_repair_segments",
+                "line": 257,
+                "args": [
+                  "cls",
+                  "text"
+                ],
+                "async": false
+              },
+              {
+                "name": "_segment_can_repair",
+                "line": 286,
+                "args": [
+                  "original",
+                  "translated"
+                ],
+                "async": false
+              },
+              {
+                "name": "_repair_segment_translations",
+                "line": 294,
+                "args": [
+                  "cls",
+                  "items"
+                ],
+                "async": false
+              },
+              {
+                "name": "translate_json",
+                "line": 335,
+                "args": [
+                  "self",
+                  "input_json_path",
+                  "output_json_path",
+                  "skip_existing",
+                  "print_perf"
+                ],
+                "async": false
+              },
+              {
+                "name": "archive_json_files",
+                "line": 474,
+                "args": [
+                  "original_json_path",
+                  "translated_json_path",
+                  "archive_dir"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.translator_old",
+        "file": "translation_release\\translator_old.py",
+        "functions": [
+          {
+            "name": "is_meaningful_text",
+            "line": 9,
+            "args": [
+              "text"
+            ],
+            "async": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "DeepLTranslator",
+            "line": 15,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 16,
+                "args": [
+                  "self",
+                  "api_key",
+                  "source_lang",
+                  "target_lang",
+                  "glossary_id"
+                ],
+                "async": false
+              },
+              {
+                "name": "safe_translate",
+                "line": 24,
+                "args": [
+                  "self",
+                  "text",
+                  "context",
+                  "max_retries"
+                ],
+                "async": false
+              },
+              {
+                "name": "translate_json",
+                "line": 43,
+                "args": [
+                  "self",
+                  "input_json_path",
+                  "output_json_path",
+                  "skip_existing"
+                ],
+                "async": false
+              },
+              {
+                "name": "archive_json_files",
+                "line": 83,
+                "args": [
+                  "original_json_path",
+                  "translated_json_path",
+                  "archive_dir"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.ui_launcher",
+        "file": "translation_release\\ui_launcher.py",
+        "functions": [],
+        "classes": [
+          {
+            "name": "DarkSoftTheme",
+            "line": 27,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 43,
+                "args": [
+                  "self",
+                  "style"
+                ],
+                "async": false
+              },
+              {
+                "name": "_shade",
+                "line": 129,
+                "args": [
+                  "hex_color",
+                  "pct"
+                ],
+                "async": false
+              }
+            ]
+          },
+          {
+            "name": "TranslatorUI",
+            "line": 140,
+            "methods": [
+              {
+                "name": "__init__",
+                "line": 141,
+                "args": [
+                  "self",
+                  "master"
+                ],
+                "async": false
+              },
+              {
+                "name": "_on_glossary_mode_change",
+                "line": 385,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "select_custom_glossary",
+                "line": 391,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "stop_translation",
+                "line": 399,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "_cleanup_on_stop",
+                "line": 405,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "get_selected_languages",
+                "line": 433,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "get_source_language_code",
+                "line": 437,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "select_input_files",
+                "line": 441,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "select_output_folder",
+                "line": 448,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "count_characters",
+                "line": 454,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "update_progress",
+                "line": 469,
+                "args": [
+                  "self",
+                  "current",
+                  "total"
+                ],
+                "async": false
+              },
+              {
+                "name": "update_status",
+                "line": 474,
+                "args": [
+                  "self",
+                  "message"
+                ],
+                "async": false
+              },
+              {
+                "name": "show_done_message",
+                "line": 478,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              },
+              {
+                "name": "run_translation",
+                "line": 483,
+                "args": [
+                  "self"
+                ],
+                "async": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "translation_release.word_automation",
+        "file": "translation_release\\word_automation.py",
+        "functions": [
+          {
+            "name": "_creationflags",
+            "line": 14,
+            "args": [],
+            "async": false
+          },
+          {
+            "name": "_word_pid",
+            "line": 20,
+            "args": [
+              "word"
+            ],
+            "async": false
+          },
+          {
+            "name": "_is_pid_running",
+            "line": 38,
+            "args": [
+              "pid"
+            ],
+            "async": false
+          },
+          {
+            "name": "_terminate_pid",
+            "line": 69,
+            "args": [
+              "pid",
+              "verbose"
+            ],
+            "async": false
+          },
+          {
+            "name": "_wait_for_pid_exit",
+            "line": 92,
+            "args": [
+              "pid",
+              "timeout"
+            ],
+            "async": false
+          },
+          {
+            "name": "register_word_application",
+            "line": 104,
+            "args": [
+              "word"
+            ],
+            "async": false
+          },
+          {
+            "name": "unregister_word_application",
+            "line": 111,
+            "args": [
+              "word",
+              "pid"
+            ],
+            "async": false
+          },
+          {
+            "name": "_registered_pid",
+            "line": 123,
+            "args": [
+              "word"
+            ],
+            "async": false
+          },
+          {
+            "name": "_normalize_document_path",
+            "line": 131,
+            "args": [
+              "file_path"
+            ],
+            "async": false
+          },
+          {
+            "name": "register_word_document",
+            "line": 140,
+            "args": [
+              "word",
+              "file_path",
+              "doc"
+            ],
+            "async": false
+          },
+          {
+            "name": "open_word_document",
+            "line": 158,
+            "args": [
+              "word",
+              "file_path",
+              "*args",
+              "**kwargs"
+            ],
+            "async": false
+          },
+          {
+            "name": "_document_path",
+            "line": 164,
+            "args": [
+              "doc"
+            ],
+            "async": false
+          },
+          {
+            "name": "_split_documents_by_ownership",
+            "line": 171,
+            "args": [
+              "word"
+            ],
+            "async": false
+          },
+          {
+            "name": "_promote_to_user_control",
+            "line": 194,
+            "args": [
+              "word"
+            ],
+            "async": false
+          },
+          {
+            "name": "create_word_application",
+            "line": 205,
+            "args": [
+              "visible",
+              "display_alerts"
+            ],
+            "async": false
+          },
+          {
+            "name": "quit_word_application",
+            "line": 225,
+            "args": [
+              "word",
+              "force_after_seconds",
+              "verbose"
+            ],
+            "async": false
+          },
+          {
+            "name": "close_owned_document_if_open",
+            "line": 260,
+            "args": [
+              "file_path"
+            ],
+            "async": false
+          },
+          {
+            "name": "kill_owned_word_processes",
+            "line": 293,
+            "args": [
+              "verbose"
+            ],
+            "async": false
+          }
+        ],
+        "classes": []
+      }
+    ]
+  },
+  "summary": {
+    "tests_run": 28,
+    "successful": true,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "status_counts": {
+      "passed": 28
+    }
+  },
+  "tests": [
+    {
+      "id": "__main__.DocxXmlHelperTests.test_docx_icon_extractor_normalize_and_xml_helpers",
+      "status": "passed",
+      "elapsed_seconds": 0.032716,
+      "details": ""
+    },
+    {
+      "id": "__main__.DocxXmlHelperTests.test_header_footer_contexts_are_paragraph_specific",
+      "status": "passed",
+      "elapsed_seconds": 0.327463,
+      "details": ""
+    },
+    {
+      "id": "__main__.DocxXmlHelperTests.test_replacer_and_caption_pure_helpers",
+      "status": "passed",
+      "elapsed_seconds": 1.516138,
+      "details": ""
+    },
+    {
+      "id": "__main__.JsonBehaviorTests.test_json_extract_and_replace_round_trip",
+      "status": "passed",
+      "elapsed_seconds": 0.069213,
+      "details": ""
+    },
+    {
+      "id": "__main__.JsonBehaviorTests.test_json_translation_applier_accepts_simplified_paths",
+      "status": "passed",
+      "elapsed_seconds": 0.000194,
+      "details": ""
+    },
+    {
+      "id": "__main__.PipelineAndGlossaryHelperTests.test_docm_standalone_language_helpers",
+      "status": "passed",
+      "elapsed_seconds": 0.455314,
+      "details": ""
+    },
+    {
+      "id": "__main__.PipelineAndGlossaryHelperTests.test_glossary_language_helpers_and_fixed_id",
+      "status": "passed",
+      "elapsed_seconds": 0.004238,
+      "details": ""
+    },
+    {
+      "id": "__main__.PipelineAndGlossaryHelperTests.test_language_normalizers_match_pipeline_rules",
+      "status": "passed",
+      "elapsed_seconds": 0.008169,
+      "details": ""
+    },
+    {
+      "id": "__main__.PipelineAndGlossaryHelperTests.test_pipeline_move_and_first_existing_helpers",
+      "status": "passed",
+      "elapsed_seconds": 0.00829,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_api_key_provider_reads_configured_file_and_handles_missing_file",
+      "status": "passed",
+      "elapsed_seconds": 0.007768,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_character_counter_counts_json_and_docx_zip_text",
+      "status": "passed",
+      "elapsed_seconds": 0.038041,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_cleanup_manager_archives_and_deletes_artifacts",
+      "status": "passed",
+      "elapsed_seconds": 0.01563,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_docx_and_docm_extraction_helpers",
+      "status": "passed",
+      "elapsed_seconds": 0.000649,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_email_url_duplicate_removal_and_logging",
+      "status": "passed",
+      "elapsed_seconds": 0.012884,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_file_path_relinker_patches_supported_language_markers",
+      "status": "passed",
+      "elapsed_seconds": 0.001145,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_filter_modules_remove_replaced_and_residual_entries",
+      "status": "passed",
+      "elapsed_seconds": 0.047448,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_logger_writer_forwards_non_empty_lines_only",
+      "status": "passed",
+      "elapsed_seconds": 0.002007,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_no_unsafe_dynamic_code_or_shell_injection_patterns",
+      "status": "passed",
+      "elapsed_seconds": 0.207309,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_translator_token_helpers_and_item_io",
+      "status": "passed",
+      "elapsed_seconds": 0.035627,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_version_metadata_exists",
+      "status": "passed",
+      "elapsed_seconds": 0.004173,
+      "details": ""
+    },
+    {
+      "id": "__main__.SafeFunctionBehaviorTests.test_word_com_modules_include_cleanup_calls",
+      "status": "passed",
+      "elapsed_seconds": 0.034685,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_all_functions_methods_and_classes_are_visible",
+      "status": "passed",
+      "elapsed_seconds": 0.185917,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_all_python_files_parse",
+      "status": "passed",
+      "elapsed_seconds": 0.130336,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_all_release_modules_import",
+      "status": "passed",
+      "elapsed_seconds": 0.00051,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_api_surface_inventory_is_complete",
+      "status": "passed",
+      "elapsed_seconds": 0.157705,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_release_folder_and_requirements_exist",
+      "status": "passed",
+      "elapsed_seconds": 0.000772,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_requirements_are_importable",
+      "status": "passed",
+      "elapsed_seconds": 0.005583,
+      "details": ""
+    },
+    {
+      "id": "__main__.StaticReleaseTests.test_third_party_imports_are_declared_in_requirements",
+      "status": "passed",
+      "elapsed_seconds": 0.288762,
+      "details": ""
+    }
+  ]
+}
