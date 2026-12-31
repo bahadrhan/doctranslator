@@ -95,37 +95,7 @@ REM ===== Continue with Build =====
 
 set PYTHONPATH=%CD%
 
-REM Clean previous builds
-echo Cleaning previous builds...
-rmdir /s /q dist
-rmdir /s /q build
-del /q run_gui.spec
-
-REM Build with PyInstaller, using the version info file
-echo Building executable...
-pyinstaller run_gui.py ^
-    --name "DocTranslatorApp" ^
-    --onefile ^
-    --windowed ^
-    --clean ^
-    --collect-all translation_release ^
-    --hidden-import=translation_release.extraction ^
-    --hidden-import=translation_release.replace ^
-    --hidden-import=translation_release.character_counter ^
-    --hidden-import=translation_release.translation_ui_full ^
-    --hidden-import=translation_release.ui_launcher ^
-    --hidden-import=translation_release.api_key_provider ^
-    --hidden-import=translation_release.docm_caption_4 ^
-    --hidden-import=translation_release.emailurlcheck_6 ^
-    --hidden-import=translation_release.extract_all_3 ^
-    --hidden-import=translation_release.extract_icon_1 ^
-    --hidden-import=translation_release.replace_all_5 ^
-    --hidden-import=translation_release.replace_icon_2 ^
-    --hidden-import=translation_release.filter_all ^
-    --hidden-import=translation_release.TranslationLogger ^
-    --log-level=DEBUG ^
-    --version-file version_info.txt
-
-echo.
-echo ✅ Build complete. Check the dist folder.
+python -m PyInstaller --clean --noconfirm DocTranslatorApp.spec
+if errorlevel 1 exit /b 1
+echo Build complete. Check dist\DocTranslatorApp.exe
 pause

@@ -25,11 +25,12 @@ class DocxFilterAllExtracted:
         if not text:
             return ""
         text = unicodedata.normalize("NFKC", text)
+        text = text.replace('<=', '≤').replace('>=', '≥')
         text = text.replace('\xa0', ' ')
         text = text.replace('\u200b', '')
         text = re.sub(r"_icon\d+_", "", text, flags=re.IGNORECASE)
         text = re.sub(r"\d+", "_NUM_", text)
-        text = re.sub(r"[^a-zA-Z0-9 ]", "", text)
+        text = re.sub(r"[^a-zA-Z0-9 ≤≥<>%°±/ ]", "", text)
         text = text.strip().lower()
         return text
 

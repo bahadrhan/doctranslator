@@ -25,3 +25,5 @@ The suite checks:
 - safe behavior for JSON extraction/replacement, filters, counters, token helpers, cleanup, language normalizers, and XML helpers
 
 It does not open Microsoft Word, call DeepL, or modify files inside `translation_release`.
+
+Run the coordinator, error handling and Word integration tests from the build directory with `python -m unittest discover -s test_suite/scripts`. These tests use an offline client. The optional local DOCM is processed in a temporary directory. For a live test use the sample commands in the project README.

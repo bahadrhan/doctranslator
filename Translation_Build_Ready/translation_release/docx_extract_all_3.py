@@ -17,7 +17,15 @@ def remove_leading_numbers(text):
     return re.sub(r'^(?P<digits>\d+)(?=[a-zA-ZäöüÄÖÜß])', '', text)
 
 def remove_word_trailing_digits(text):
-    return re.sub(r'(?<![\d\-])([a-zA-ZäöüÄÖÜß]+)\d+$', r'\1', text)
+    if not text:
+        return text
+    match = re.search(r'(?<![\d\-])([A-Za-zÄÖÜäöüß]+)(\d+)$', text)
+    if not match:
+        return text
+    token = match.group(1) + match.group(2)
+    if re.fullmatch(r'[A-ZÄÖÜ]{2,}\d+', token):
+        return text
+    return re.sub(r'(?<![\d\-])([A-Za-zÄÖÜäöüß]+)\d+$', r'\1', text)
 
 def is_meaningful(fragment):
     return fragment and not re.fullmatch(r'[/\\|,\.()\s]+', fragment)
@@ -175,10 +183,8 @@ class DocxExtractorClean:
 
         words = fragment.split()
         if words:
-            last_word = words[-1]
-            if re.match(r'^[a-zA-ZäöüÄÖÜ]+[0-9]+$', last_word) and '-' not in last_word:
-                words[-1] = re.sub(r'([a-zA-ZäöüÄÖÜ]+)(\d+)$', r'\1', last_word)
-                fragment = ' '.join(words)
+            words[-1] = remove_word_trailing_digits(words[-1])
+            fragment = ' '.join(words)
 
         if is_meaningful(fragment):
             normalized = normalize_for_match(fragment)

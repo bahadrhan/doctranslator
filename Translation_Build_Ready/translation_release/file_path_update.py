@@ -128,6 +128,5 @@ class DocmRelinker:
 
 # # ==== TEST CALL ====
 #if __name__ == "__main__":
-#     DOCM_PATH = r".\samples\docm\input.docm"
 #     relinker = DocmRelinker(DOCM_PATH, "EN")
 #     relinker.relink_only_document_rels()

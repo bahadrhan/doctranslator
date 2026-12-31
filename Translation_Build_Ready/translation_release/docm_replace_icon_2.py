@@ -7,6 +7,10 @@ from tqdm import tqdm
 from zipfile import ZipFile
 from lxml import etree
 try:
+    from .replacement_case import apply_replacement_case, language_from_path
+except ImportError:
+    from replacement_case import apply_replacement_case, language_from_path
+try:
     from .word_automation import create_word_application, open_word_document, quit_word_application
 except ImportError:
     from word_automation import create_word_application, open_word_document, quit_word_application
@@ -70,6 +74,8 @@ class DocmIconReplacer:
             if src.font.color and src.font.color.rgb:
                 dst.font.color.rgb = src.font.color.rgb
             dst.style = src.style
+            dst.font.all_caps = src.font.all_caps
+            dst.font.small_caps = src.font.small_caps
         except Exception:
             pass  
 
@@ -126,6 +132,9 @@ class DocmIconReplacer:
         if best_score >= self.min_score:
             translated = self.translation_map[best_match]
             translated = translated.replace("( / )", "").replace("( )", "").strip()
+            translated = apply_replacement_case(
+                full_text, translated, para, language_from_path(self.output_docm),
+            )
             split_parts = re.split(r"(_ICON\d*_?)", translated)
             para.clear()
             icon_idx = 0
@@ -287,9 +296,6 @@ class DocmIconReplacer:
                 os.rename(temp_zip, self.saved_docx)
 
 # if __name__ == "__main__":
-#     INPUT_DOCM = r".\samples\docm\input.docm"
-#     TRANSLATED_JSON = r".\samples\docm\archive\icon_translated.json"
-#     OUTPUT_DOCM = r".\samples\docm\icon_replaced_output.docm"
 
 #     replacer = DocmIconReplacer(
 #         docm_path=INPUT_DOCM,

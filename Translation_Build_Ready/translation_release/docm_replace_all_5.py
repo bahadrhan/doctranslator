@@ -13,6 +13,10 @@ from docx import Document
 from lxml import etree
 from tqdm import tqdm
 try:
+    from .replacement_case import apply_replacement_case
+except ImportError:
+    from replacement_case import apply_replacement_case
+try:
     from .word_automation import create_word_application, open_word_document, quit_word_application
 except ImportError:
     from word_automation import create_word_application, open_word_document, quit_word_application
@@ -898,6 +902,9 @@ class DocmTranslator:
 
         original_text = paragraph.text
         translated_text = self._translate_text(original_text, context=context)
+        translated_text = apply_replacement_case(
+            original_text, translated_text, paragraph, self.target_lang,
+        )
 
         if translated_text and translated_text != original_text:
             translated_text = self._apply_bullet_number_prefix(
@@ -1041,6 +1048,7 @@ class DocmTranslator:
         if not translated or translated == original:
             return False
 
+        translated = apply_replacement_case(original, translated, p_node, self.target_lang)
         translated = self._apply_bullet_number_prefix(original, translated)
         changed = self._set_texts_localname(p_node, "t", translated)
 

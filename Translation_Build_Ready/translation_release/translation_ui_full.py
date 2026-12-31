@@ -1,34 +1,39 @@
 import os
-import pandas as pd
-import deepl
 from pathlib import Path
 try: 
+    from .word_workflow import WordWorkflow
     from .docx_process import DocxProcessPipeline
     from .docm_process import DocmProcessPipeline
     from .glossary_manager import GlossaryManager
     from .json_process import JsonProcessPipeline
     from .cleanup_manager import CleanupManager
+    from .error_handler import handle_translation_errors, normalize_path, run_pipeline_with_retry
 except ImportError:
+    from word_workflow import WordWorkflow
     from docx_process import DocxProcessPipeline
     from docm_process import DocmProcessPipeline
     from glossary_manager import GlossaryManager
     from json_process import JsonProcessPipeline
     from cleanup_manager import CleanupManager
+    from error_handler import handle_translation_errors, normalize_path, run_pipeline_with_retry
 
 
+@handle_translation_errors
 def run_translation_process(api_key, target_lang, input_files, output_folder,
                             glossary_mode: str, file_type="auto",
                             progress_callback=None, finish_callback=None,
                             status_callback=None, source_lang=None,
                             glossary_custom_path=None, cleanup_enabled: bool = False,
-                            stop_flag=None):
+                            stop_flag=None, legacy_word=False):
     """
     stop_flag: can be a threading.Event() or object with .is_set() method.
                If provided, will check periodically if process should stop.
     """
-    if glossary_mode not in ["Technical", "None", "Custom"]:
+    if glossary_mode not in ["None", "Custom", "Technical"]:
         raise ValueError(f"Invalid glossary_mode '{glossary_mode}'.")
 
+    input_files = [normalize_path(path) for path in input_files]
+    output_folder = normalize_path(output_folder)
     gm = GlossaryManager()
     output_root = Path(output_folder).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
@@ -40,237 +45,66 @@ def run_translation_process(api_key, target_lang, input_files, output_folder,
 
     # Resolve glossary_id via GlossaryManager
     glossary_id = None
-    if glossary_mode == "None":
-        print("[glossary] Mode 'None' — proceeding without glossary.")
 
-    elif glossary_mode == "Custom":
-        # Use the user-selected file path
+    if glossary_mode == "Technical":
+        default_dir = Path(__file__).resolve().parents[1] / "glossaries"
+        glossary_custom_path = Path(os.environ.get("TRANSLATOR_GLOSSARY_DIR", default_dir)) / "glossary.xlsx"
+    if glossary_mode in ("Custom", "Technical"):
         if not glossary_custom_path:
-            print("[glossary] Mode 'Custom' but no file selected — proceeding without glossary.")
-        else:
-            glossary_process_dir.mkdir(parents=True, exist_ok=True)
-            glossary_id = gm.resolve_glossary_id(
-                glossary_excel=glossary_custom_path,
-                source_lang=source_lang,
-                target_lang=target_lang,
-                output_dir=str(glossary_process_dir),
-                name_prefix="DOCM-Auto",
-                fixed_glossary_id=None,
-                create_if_needed=True,
-            )
-
-    else:
-        # "Technical" or "Marketing"
-        release_root = Path(__file__).resolve().parents[1]
-        glossary_base_dir = Path(os.environ.get("TRANSLATOR_GLOSSARY_DIR", release_root / "glossaries"))
-        glossary_filename = {
-            "Technical": "glossary.xlsx",
-            #"Marketing": "glossary_marketing.xlsx", not used anymore
-        }
-        glossary_excel = str(glossary_base_dir / glossary_filename[glossary_mode])
-
+            raise ValueError("Select a custom glossary file")
         glossary_process_dir.mkdir(parents=True, exist_ok=True)
         glossary_id = gm.resolve_glossary_id(
-            glossary_excel=glossary_excel,
-            source_lang=source_lang,
-            target_lang=target_lang,
-            output_dir=str(glossary_process_dir),
-            name_prefix="DOCM-Auto",
-            fixed_glossary_id=None,        # set here if you want to force a specific glossary id
-            create_if_needed=True,         # set False to skip creation and run without glossary
-        )
+            glossary_excel=glossary_custom_path, source_lang=source_lang,
+            target_lang=target_lang, output_dir=str(glossary_process_dir),
+            name_prefix="DocTranslator", create_if_needed=True)
+        if not glossary_id:
+            raise ValueError("Could not resolve the requested glossary")
 
-    # Steps count for progress bar
-    file_steps = []
-    for input_path in input_files:
-        ext = Path(input_path).suffix.lower()
-        filename = Path(input_path).name
-        if ext == ".docx":
-            steps = [f"{filename}: Extracting", f"{filename}: Translating", f"{filename}: Replacing", f"{filename}: Archiving"]
-        elif ext == ".docm":
-            steps = [f"{filename}: Extracting icons", f"{filename}: Translating icons", f"{filename}: Replacing icons",
-                     f"{filename}: Extracting text", f"{filename}: Filtering text", f"{filename}: Translating text",
-                     f"{filename}: Replacing captions", f"{filename}: Replacing final text", f"{filename}: Cleaning emails/URLs"]
-        else:
-            steps = [f"{filename}: Processing"]
-        file_steps.append(steps)
-    total_steps = sum(len(s) for s in file_steps)
+    if not input_files:
+        raise ValueError("Select at least one file")
+    total_steps = sum(4 if Path(p).suffix.lower() == ".json" else
+                      11 if legacy_word else len(WordWorkflow.stages) for p in input_files)
     current_step = 0
 
-    # Process loop
+    def progress(label):
+        nonlocal current_step
+        current_step += 1
+        if progress_callback:
+            progress_callback(current_step, total_steps, f"{filename}: {label}")
+        if status_callback:
+            status_callback(f"{filename}: {label}")
+
     for input_path in input_files:
-        # CHECK: Should we stop?
-        if stop_flag and hasattr(stop_flag, 'is_set'):
-            if stop_flag.is_set():
-                if status_callback:
-                    status_callback("🛑 Translation stopped by user")
-                print("🛑 Translation stopped by user")
-                break
-        elif stop_flag:  # Simple boolean flag
-            if stop_flag:
-                if status_callback:
-                    status_callback("🛑 Translation stopped by user")
-                print("🛑 Translation stopped by user")
-                break
-                
+        if stop_flag and (stop_flag.is_set() if hasattr(stop_flag, "is_set") else bool(stop_flag)):
+            return
         input_path = Path(input_path).resolve()
         ext = input_path.suffix.lower()
         filename = input_path.name
-
         if not input_path.exists():
-            print(f"❌ File not found: {input_path}")
+            raise FileNotFoundError(2, "Input file not found", str(input_path))
+        options = dict(source_lang=normalized_source_for_deepl,
+                       target_lang=normalized_target_for_deepl, output_dir=str(output_root),
+                       glossary_id=glossary_id, progress_hook=progress, stop_flag=stop_flag)
+        if ext in (".docx", ".docm") and not legacy_word:
+            pipeline = WordWorkflow(input_path, api_key=api_key, **options)
+            if not run_pipeline_with_retry(pipeline):
+                return
             continue
 
         process_baseline = CleanupManager.snapshot_background_processes()
         try:
+            options.update(skip_existing=True, verbose=True, cleanup_enabled=cleanup_enabled)
             if ext == ".json":
-                steps = [
-                    f"{filename}: Extracting strings",
-                    f"{filename}: Translating",
-                    f"{filename}: Replacing translations",
-                    f"{filename}: Archiving",
-                ]
-
-                def make_hook(fname):
-                    def _hook(phase_label):
-                        nonlocal current_step
-                        current_step += 1
-                        if progress_callback:
-                            progress_callback(current_step, total_steps, f"{fname}: {phase_label}")
-                        if status_callback:
-                            status_callback(f"{fname}: {phase_label}")
-                    return _hook
-
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Running JSON pipeline")
-                if status_callback:
-                    status_callback(f"Running JSON pipeline: {filename}")
-
-                pipeline = JsonProcessPipeline(
-                    input_json=str(input_path),
-                    source_lang=normalized_source_for_deepl if source_lang else None,
-                    target_lang=normalized_target_for_deepl,
-                    glossary_id=glossary_id,
-                    skip_existing=True,
-                    verbose=True,
-                    output_dir=str(Path(output_folder)),
-                    work_dir=str(Path(output_folder)),
-                    batch_size=100,
-                    max_workers=4,
-                    print_perf=True,
-                    progress_hook=make_hook(filename),
-                    cleanup_enabled=cleanup_enabled,
-                    stop_flag=stop_flag,
-                )
-                pipeline.run()
-
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Completed JSON pipeline")
-                if status_callback:
-                    status_callback(f"Completed JSON pipeline: {filename}")
-
+                pipeline = JsonProcessPipeline(input_json=str(input_path), work_dir=str(output_root),
+                                               batch_size=100, max_workers=4, print_perf=True, **options)
             elif ext == ".docx":
-                steps = [
-                    f"{filename}: Extracting icons",
-                    f"{filename}: Translating icons",
-                    f"{filename}: Replacing icons",
-                    f"{filename}: Extracting text",
-                    f"{filename}: Filtering text",
-                    f"{filename}: Translating text",
-                    f"{filename}: Replacing captions",
-                    f"{filename}: Replacing final text",
-                    f"{filename}: Cleaning emails/URLs",
-                    f"{filename}: Archiving & logs",
-                ]
-                def make_hook(fname):
-                    def _hook(phase_label):
-                        nonlocal current_step
-                        current_step += 1
-                        if progress_callback:
-                            progress_callback(current_step, total_steps, f"{fname}: {phase_label}")
-                        if status_callback:
-                            status_callback(f"{fname}: {phase_label}")
-                    return _hook
-                
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Running DOCX pipeline")
-                if status_callback:
-                    status_callback(f"Running DOCX pipeline: {filename}")
-
-                pipeline = DocxProcessPipeline(
-                    input_docx=str(input_path),
-                    source_lang=normalized_source_for_deepl if source_lang else None,
-                    target_lang=normalized_target_for_deepl,  # EN-GB / EN-US as selected
-                    glossary_id=glossary_id,
-                    skip_existing=True,
-                    verbose=True,
-                    output_dir=str(Path(output_folder)),
-                    cleanup_enabled=cleanup_enabled,
-                    progress_hook=make_hook(filename),
-                    stop_flag=stop_flag,
-                )
-                pipeline.run()
-                
-
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Completed DOCX pipeline")
-                if status_callback:
-                    status_callback(f"Completed DOCX pipeline: {filename}")
-
+                pipeline = DocxProcessPipeline(input_docx=str(input_path), **options)
             elif ext == ".docm":
-                steps = [
-                     f"{filename}: Extracting icons",
-                    f"{filename}: Translating icons",
-                    f"{filename}: Replacing icons",
-                    f"{filename}: Extracting text",
-                    f"{filename}: Filtering text",
-                    f"{filename}: Translating text",
-                    f"{filename}: Replacing captions",
-                    f"{filename}: Replacing final text",
-                    f"{filename}: Cleaning emails/URLs",
-                    f"{filename}: Relinking images",
-                    f"{filename}: Archiving & logs",
-                ]
-                def make_hook(fname):
-                    def _hook(phase_label):
-                        nonlocal current_step
-                        current_step += 1
-                        if progress_callback:
-                            progress_callback(current_step, total_steps, f"{fname}: {phase_label}")
-                        if status_callback:
-                            status_callback(f"{fname}: {phase_label}")
-                    return _hook
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Running DOCM pipeline")
-                if status_callback:
-                    status_callback(f"Running DOCM pipeline: {filename}")
-
-                pipeline = DocmProcessPipeline(
-                    input_docm=str(input_path),
-                    source_lang=normalized_source_for_deepl if source_lang else None,
-                    target_lang=normalized_target_for_deepl,  # EN-GB / EN-US as selected
-                    glossary_id=glossary_id,
-                    skip_existing=True,
-                    verbose=True,
-                    output_dir=str(Path(output_folder)),
-                    cleanup_enabled=cleanup_enabled,
-                    progress_hook=make_hook(filename),
-                    stop_flag=stop_flag,
-                )
-                pipeline.run()
-                
-
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Completed DOCM pipeline")
-                if status_callback:
-                    status_callback(f"Completed DOCM pipeline: {filename}")
-
+                pipeline = DocmProcessPipeline(input_docm=str(input_path), **options)
             else:
-                current_step += 1
-                if progress_callback:
-                    progress_callback(current_step, total_steps, f"{filename}: Processing (unsupported type)")
-                if status_callback:
-                    status_callback(f"Unsupported file type: {filename}")
+                raise ValueError(f"Unsupported file type: {filename}")
+            if not run_pipeline_with_retry(pipeline):
+                return
 
         except Exception as e:
             CleanupManager.kill_background_processes(process_baseline, verbose=True)
@@ -292,6 +126,7 @@ def run_translation_process(api_key, target_lang, input_files, output_folder,
                     if status_callback:
                         status_callback(f"Auto-clean failed after error: {cleanup_error}")
                     print(f"Auto-clean failed after error: {cleanup_error}")
+            raise RuntimeError(f"Error processing {filename}: {e}") from e
         finally:
             CleanupManager.kill_background_processes(process_baseline, verbose=True)
 
@@ -301,5 +136,6 @@ def run_translation_process(api_key, target_lang, input_files, output_folder,
         verbose=True,
     )
 
-    if finish_callback:
+    stopped = stop_flag and (stop_flag.is_set() if hasattr(stop_flag, 'is_set') else bool(stop_flag))
+    if finish_callback and not stopped:
         finish_callback()

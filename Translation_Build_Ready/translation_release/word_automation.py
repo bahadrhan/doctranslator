@@ -5,6 +5,10 @@ import subprocess
 import sys
 import threading
 import time
+try:
+    from .error_handler import open_word_document_with_retry
+except ImportError:
+    from error_handler import open_word_document_with_retry
 
 
 _owned_word_apps = {}
@@ -156,8 +160,11 @@ def register_word_document(word, file_path=None, doc=None):
 
 
 def open_word_document(word, file_path, *args, **kwargs):
-    doc = word.Documents.Open(file_path, *args, **kwargs)
+    doc, opened_path = open_word_document_with_retry(word.Documents.Open, file_path, *args, **kwargs)
     register_word_document(word, file_path=file_path, doc=doc)
+    if opened_path != file_path:
+        register_word_document(word, file_path=opened_path, doc=doc)
+        register_word_document(word, doc=doc)
     return doc
 
 

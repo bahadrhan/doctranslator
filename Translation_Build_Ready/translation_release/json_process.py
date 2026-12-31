@@ -239,22 +239,3 @@ class JsonProcessPipeline:
             "logs_dir": str(self.logs_dir),
             "stats": result.get("stats", {}),
         }
-
-
-if __name__ == "__main__":
-    BASE = Path(__file__).resolve().parents[1] / "samples" / "json_project"
-    pipe = JsonProcessPipeline(
-        input_json=str(BASE / "assets" / "t5-en.json"),
-        source_lang="EN",
-        target_lang="DE",
-        glossary_id=None,
-        skip_existing=True,
-        verbose=True,
-        output_dir=str(BASE / "Output"),
-        work_dir=str(BASE / "Output"),
-        batch_size=100,
-        max_workers=4,
-        print_perf=True,
-    )
-    res = pipe.run()
-    print(res["stats"])

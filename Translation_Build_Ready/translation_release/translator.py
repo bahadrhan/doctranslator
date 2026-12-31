@@ -162,6 +162,23 @@ class DeepLTranslator:
         self.max_workers = max_workers
         self.max_retries = max_retries
 
+    @staticmethod
+    def _contains_arabic(text: str) -> bool:
+        return bool(re.search(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]", text or ""))
+
+    def _is_wrong_script_for_target(self, original: str, translated: str) -> bool:
+        target = str(self.target_lang or "").upper()
+        if target.startswith("AR"):
+            return False
+        return self._contains_arabic(translated) and not self._contains_arabic(original)
+
+    def _can_reuse_translation(self, original: str, translated: str, src_has_icon: bool = False) -> bool:
+        if is_bad_translation(translated, src_had_icon=src_has_icon, original=original):
+            return False
+        if self._is_wrong_script_for_target(original, translated):
+            return False
+        return True
+
 
     def safe_translate(self, text: str, context: str = "") -> str:
         """Translate one string with XML token protection and retry logic."""
@@ -382,7 +399,11 @@ class DeepLTranslator:
                 skip_existing
                 and original in existing_map
                 and existing_map[original]
-                and not is_bad_translation(existing_map[original], src_had_icon=src_has_icon, original=original)
+                and self._can_reuse_translation(
+                    original,
+                    existing_map[original],
+                    src_has_icon=src_has_icon,
+                )
             )
             if reuse_ok:
                 e = entry.copy()

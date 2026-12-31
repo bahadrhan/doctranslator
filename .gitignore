@@ -1,3 +1,6 @@
 Translation_Build_Ready/.runtime_tcl/
 __pycache__/
 *.py[cod]
+.venv*/
+.env
+api_key_deepl.txt

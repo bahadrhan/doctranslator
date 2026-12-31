@@ -7,6 +7,10 @@ from difflib import get_close_matches
 import unicodedata
 import re
 try:
+    from .replacement_case import apply_replacement_case, caption_case_properties, language_from_path
+except ImportError:
+    from replacement_case import apply_replacement_case, caption_case_properties, language_from_path
+try:
     from .word_automation import close_owned_document_if_open
 except ImportError:
     from word_automation import close_owned_document_if_open
@@ -91,6 +95,10 @@ class CleanCaptionReplacer:
                     #log_lines.append(f"Normalized: [{normalized_full}]")
                     key, translation = self._fuzzy_lookup(normalized_full)
                     if translation:
+                        case_properties = caption_case_properties(p)
+                        translation = apply_replacement_case(
+                            full_text, translation, p, language_from_path(self.output_path),
+                        )
                         #log_lines.append(f"Match: [{key}] → [{translation}]")
                         #self.used_keys.add(key)  
 
@@ -106,6 +114,8 @@ class CleanCaptionReplacer:
                                 p.remove(child)
                      
                         new_run = etree.Element('{%s}r' % self.namespaces['w'])
+                        if case_properties is not None:
+                            new_run.append(case_properties)
                         new_t = etree.SubElement(new_run, '{%s}t' % self.namespaces['w'])
                         new_t.text = self._postprocess_spacing(translation)
                         p.append(new_run)

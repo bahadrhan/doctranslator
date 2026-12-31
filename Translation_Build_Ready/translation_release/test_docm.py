@@ -282,14 +282,11 @@ class DocmPipelineTest:
     """
 
     # ---------- EDIT THESE DEFAULTS ----------
-    SAMPLE_ROOT = Path(__file__).resolve().parents[1] / "samples" / "docm"
     CONFIG = {
         "source_lang": "DE",
         "target_lang": "EN-GB",
-        "output_folder": str(SAMPLE_ROOT / "output"),
-        "input_files": [
-            str(SAMPLE_ROOT / "input.docm")
-        ],
+        "output_folder": "output",
+        "input_files": ["example_DE.docm"],
 
         # Pipeline toggles
         "skip_existing": True,
@@ -297,8 +294,8 @@ class DocmPipelineTest:
 
         # Glossary handling
         "glossary_id": None,   # set this to a fixed DeepL glossary id to skip Excel creation
-        "glossary_excel": str(SAMPLE_ROOT / "glossary_technical.xlsx"),
-        "create_glossary_from_excel": True,
+        "glossary_excel": None,
+        "create_glossary_from_excel": False,
 
         # Name prefix for new glossaries
         "glossary_name_prefix": "DOCM-Auto",

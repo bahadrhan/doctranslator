@@ -1,6 +1,6 @@
 # Translation Release Architecture, Flow, and Dependencies
 
-Generated for the current workspace snapshot on 2026-05-07.
+This reference covers the default Word workflow and the older Word automation components.
 
 This document describes `Translation_Build_Ready/translation_release` and the
 test suite around it. It is documentation only; it does not describe any code
@@ -14,10 +14,20 @@ location, and cleanup behavior. The GUI delegates work to a translation
 orchestrator, which dispatches each input file to a type-specific pipeline:
 
 - JSON files use `JsonProcessPipeline`.
-- DOCX files use `DocxProcessPipeline`.
-- DOCM files use `DocmProcessPipeline`.
+- Default DOCX and DOCM processing uses WordWorkflow.
+- Legacy DOCX files use `DocxProcessPipeline`.
+- Legacy DOCM files use `DocmProcessPipeline`.
 
-The Word pipelines extract text into intermediate JSON files, translate those
+### Default Word processing
+
+The GUI and translate_word.py use WordWorkflow in word_workflow.py. The headless entry point supports offline planning, bounded samples, multiple targets and JSON results. See README.md for commands.
+
+The workers in word_agents.py inventory the Word XML, plan unique requests and protect embedded objects. DeepL returns translated text. The coordinator checks coverage and records items for language review. A verifier reopens the temporary candidate, compares permitted XML edits and checks unchanged package parts before publication. This path does not use Word COM or intermediate translation archives.
+
+### Legacy processing
+
+
+The legacy Word pipelines extract text into intermediate JSON files, translate those
 JSON entries through DeepL, and apply translated text back into Word documents
 while preserving icons, drawings, fields, captions, headers, footers, text
 boxes, and document relinking markers.
@@ -57,7 +67,7 @@ The major architectural layers are:
 ## 2. Repository Layout
 
 ```text
-project-root/
+Release_Translator_App/
   README.md
   Translation_Build_Ready/
     Requirements.txt
@@ -258,9 +268,6 @@ Handled in `translation_ui_full.run_translation_process`:
   - No glossary id is resolved.
 - `Custom`
   - Uses `glossary_custom_path` if supplied.
-  - Creates or reuses a DeepL glossary through `GlossaryManager`.
-- `Technical`
-  - Uses `TRANSLATOR_GLOSSARY_DIR\glossary.xlsx`, or local `glossaries\glossary.xlsx` when the environment variable is not set.
   - Creates or reuses a DeepL glossary through `GlossaryManager`.
 
 ### GlossaryManager dependency flow
@@ -1088,7 +1095,7 @@ Platform/runtime dependencies:
 
 - Windows is assumed for full Word automation.
 - Microsoft Word is required for COM-based DOCX/DOCM operations.
-- DeepL API key is read from `DEEPL_API_KEY`, `DEEPL_API_KEY_FILE`, or `Translation_Build_Ready/config/api_key_deepl.txt`.
+- DeepL API key is read from `C:\Program Files\DeeplApi\api_key_deepl.txt`
   by `APIKeyProvider`.
 
 ## 16. Test Suite Architecture

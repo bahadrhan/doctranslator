@@ -14,6 +14,10 @@ import re
 from docx import Document
 from fuzzywuzzy import fuzz
 from tqdm import tqdm
+try:
+    from .replacement_case import apply_replacement_case, language_from_path
+except ImportError:
+    from replacement_case import apply_replacement_case, language_from_path
 
 class DocxIconReplacer:
     def __init__(self, docx_path, translated_json, output_docx, min_score=85):
@@ -65,6 +69,8 @@ class DocxIconReplacer:
             if src.font.color and src.font.color.rgb:
                 dst.font.color.rgb = src.font.color.rgb
             dst.style = src.style
+            dst.font.all_caps = src.font.all_caps
+            dst.font.small_caps = src.font.small_caps
         except Exception:
             pass
 
@@ -119,6 +125,9 @@ class DocxIconReplacer:
         translated = (self.translation_map[best_match] or "").strip()
         # minor normalizations that appeared in your DOCM version:
         translated = translated.replace("( / )", "").replace("( )", "").strip()
+        translated = apply_replacement_case(
+            full_text, translated, para, language_from_path(self.output_docx),
+        )
 
         # Split translation on any _ICON…_ tokens; keep the tokens
         # Accepts _ICON_, _ICON1_, _ICON23_, etc.

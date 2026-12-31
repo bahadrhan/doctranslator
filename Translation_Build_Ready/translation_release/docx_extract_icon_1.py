@@ -110,11 +110,3 @@ class DocxIconExtractor:
         self.extract()
         self.save_json()
         log.info("DocxIconExtractor finished successfully")
-
-
-
-if __name__ == "__main__":
-    input_path = r".\samples\docx\sample_input.docx"
-    output_json = r".\samples\docx\translated_icon.json"
-    extractor = DocxIconExtractor(input_path, output_json)
-    extractor.run()

@@ -20,7 +20,6 @@ except ImportError:
     from TranslationLogger import TranslationLogger
     from cleanup_manager import CleanupManager
 
-LOGO_PATH = str(Path(__file__).with_name("assets") / "app_logo.png")
 
 
 
@@ -114,7 +113,7 @@ class DarkSoftTheme:
                     foreground=[("disabled", self.SUBTX)],
                 )
         
-        self.s.configure("App.Horizontal.TProgressbar",
+        self.s.configure("DocTranslator.Horizontal.TProgressbar",
                          troughcolor=self.TROUGH,
                          background=self.ACCENT,
                          lightcolor=self.ACCENT,
@@ -140,28 +139,15 @@ class DarkSoftTheme:
 class TranslatorUI:
     def __init__(self, master):
         self.master = master
-        master.title("Document Translator")
+        master.title("DocTranslator")
         if sys.platform.startswith("win"):
             try:
                 import ctypes
-                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Document.Translator")
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("DocTranslator.Translator")
             except Exception:
                 pass
 
      
-        self._icon_img = None  
-        try:
-            icon_ico = Path(__file__).with_name("assets") / "app_logo.ico"
-            icon_png = Path(__file__).with_name("assets") / "app_logo.png"
-            if icon_ico.exists():
-                master.iconbitmap(default=str(icon_ico))
-            elif icon_png.exists():
-                self._icon_img = tk.PhotoImage(file=str(icon_png))
-                master.iconphoto(True, self._icon_img)
-        except Exception as _e:
-          
-            pass
-   
         self.style = ttk.Style()
         self.theme = DarkSoftTheme(self.style)
         master.configure(background=self.theme.SURF)
@@ -175,7 +161,7 @@ class TranslatorUI:
         self.language_var = tk.StringVar()
         self.input_files = []
         self.output_folder = ""
-        self.glossary_mode = tk.StringVar(value="Technical")
+        self.glossary_mode = tk.StringVar(value="None")
         self.api_key_provider = APIKeyProvider
         self.translation_stopped = False
         self.stop_event = threading.Event()  # For signaling stop to pipeline
@@ -185,16 +171,7 @@ class TranslatorUI:
         header.grid(row=0, column=0, sticky="nsew")
         header.grid_columnconfigure(1, weight=1)
 
-        self.logo_img = None
-        try:
-            self.logo_img = tk.PhotoImage(file=LOGO_PATH)
-            ttk.Label(header, image=self.logo_img, background=self.theme.BG1).grid(
-                row=0, column=0, rowspan=2, padx=12, pady=12
-            )
-        except Exception:
-            pass
-
-        ttk.Label(header, text="Document Translator", style="HeaderTitle.TLabel").grid(
+        ttk.Label(header, text="DocTranslator", style="HeaderTitle.TLabel").grid(
             row=0, column=1, sticky="w", padx=6, pady=(12, 0)
         )
         ttk.Label(
@@ -246,6 +223,10 @@ class TranslatorUI:
         # Auto-clean toggle: when enabled, pipeline will delete intermediate artifacts after processing.
         self.cleanup_var = tk.BooleanVar(value=True)
         ttk.Checkbutton(files_card, text="Auto-clean artifacts (delete intermediates)", variable=self.cleanup_var, takefocus=False).grid(row=5, column=0, columnspan=2, sticky="w", padx=8, pady=(0,10))
+        self.legacy_word = tk.BooleanVar(value=False)
+        ttk.Checkbutton(files_card, text="Use legacy Word automation for image relinking",
+                        variable=self.legacy_word).grid(row=6, column=0, columnspan=2, sticky="w", padx=8)
+
 
         
         LANG_CHOICES = [
@@ -322,9 +303,9 @@ class TranslatorUI:
         ttk.Label(lang_card, text="Glossary Mode:").grid(row=2, column=0, sticky="w", padx=8, pady=(0, 8))
         gframe = ttk.Frame(lang_card, style="Card.TFrame")
         gframe.grid(row=2, column=1, sticky="w", padx=8, pady=(0, 8))
-        ttk.Radiobutton(gframe, text="None",      variable=self.glossary_mode, value="None").pack(side="left", padx=(0, 10))
-        ttk.Radiobutton(gframe, text="Technical", variable=self.glossary_mode, value="Technical").pack(side="left", padx=(0, 10))
-        #ttk.Radiobutton(gframe, text="Marketing", variable=self.glossary_mode, value="Marketing").pack(side="left") not needed anymore
+        ttk.Radiobutton(gframe, text="None",      variable=self.glossary_mode, value="None", command=self._on_glossary_mode_change).pack(side="left", padx=(0, 10))
+        ttk.Radiobutton(gframe, text="Technical", variable=self.glossary_mode, value="Technical",
+                        command=self._on_glossary_mode_change).pack(side="left", padx=(0, 10))
         ttk.Radiobutton(gframe, text="Custom", variable=self.glossary_mode, value="Custom", command=self._on_glossary_mode_change).pack(side="left")
         
         self.glossary_custom_path = tk.StringVar(value="")  
@@ -365,7 +346,7 @@ class TranslatorUI:
 
        
         self.progress = ttk.Progressbar(prog_card, length=300, mode='determinate',
-                                        style="App.Horizontal.TProgressbar")
+                                        style="DocTranslator.Horizontal.TProgressbar")
         self.progress.grid(row=0, column=0, sticky="we", padx=12, pady=(12, 6))
         ttk.Label(prog_card, text="Status:").grid(row=1, column=0, sticky="w", padx=12, pady=(0, 8))
         self.status_label = ttk.Label(prog_card, text="Idle", style="Status.TLabel")
@@ -476,7 +457,7 @@ class TranslatorUI:
         self.master.update_idletasks()
 
     def show_done_message(self):
-        messagebox.showinfo("Translation Complete", "All files have been translated successfully.")
+        messagebox.showinfo("Translation Complete", "Processing complete. Check Word reports for text flagged for review.")
         self.progress['value'] = 0
         self.update_status("Idle")
 
@@ -540,6 +521,7 @@ class TranslatorUI:
                         finish_callback=None,
                         status_callback=lambda msg, lang=lang: ui_queue.put(('status', f"[{lang}] {msg}")),
                         glossary_custom_path=self.glossary_custom_path.get(),
+                        legacy_word=self.legacy_word.get(),
                         stop_flag=self.stop_event
                     )
                     if self.stop_requested or self.stop_event.is_set():
@@ -549,6 +531,7 @@ class TranslatorUI:
                         return
                 ui_queue.put(('done', None))
             except Exception as e:
+                ui_queue.put(('error', str(e)))
                 CleanupManager.kill_background_processes(process_baseline, verbose=True)
                 if self.cleanup_var.get():
                     try:
@@ -565,7 +548,6 @@ class TranslatorUI:
                         cleanup_enabled=False,
                         verbose=True,
                     )
-                ui_queue.put(('error', str(e)))
             finally:
                 CleanupManager.kill_background_processes(process_baseline, verbose=True)
 
@@ -582,7 +564,7 @@ class TranslatorUI:
                         self.update_status(item[1])
                     elif item[0] == 'error':
                         messagebox.showerror("Translation Error", item[1])
-                        self.update_status("Idle")
+                        self.update_status("Process failed - translation interrupted")
                         self.stop_button.config(state="disabled")
                         self.translation_thread = None
                         return

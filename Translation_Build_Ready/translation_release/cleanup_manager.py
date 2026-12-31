@@ -25,6 +25,7 @@ class CleanupManager:
 
     BACKGROUND_PROCESS_NAMES = ("WINWORD.EXE",)
     TRANSLATION_LOG_NAME = "translation_debug.log"
+    PERSISTENT_LOG_NAMES = frozenset({TRANSLATION_LOG_NAME, "error.log"})
     ERROR_CLEANUP_PATTERNS = (
         "*_icon_extracted*.json",
         "*_icon_translated*.json",
@@ -214,14 +215,14 @@ class CleanupManager:
             return
 
         for item in logs_dir.iterdir():
-            if item.is_file() and item.name == CleanupManager.TRANSLATION_LOG_NAME:
+            if item.is_file() and item.name in CleanupManager.PERSISTENT_LOG_NAMES:
                 continue
             CleanupManager._delete_artifact(item, deleted, verbose)
 
     @staticmethod
     def cleanup_after_error(output_dir: Path, input_paths=None, verbose: bool = False):
         """
-        Delete intermediate artifacts after a failed run while keeping translation_debug.log.
+        Delete intermediate artifacts while keeping translation_debug.log and error.log.
         """
         roots = []
         protected_paths = set()
@@ -256,7 +257,7 @@ class CleanupManager:
                 continue
             for pattern in CleanupManager.ERROR_CLEANUP_PATTERNS:
                 for path in root.glob(pattern):
-                    if path.name == CleanupManager.TRANSLATION_LOG_NAME:
+                    if path.name in CleanupManager.PERSISTENT_LOG_NAMES:
                         continue
                     try:
                         if path.resolve() in protected_paths:
@@ -447,7 +448,7 @@ class CleanupManager:
     def cleanup_on_stop(output_dir: Path, input_paths=None, verbose: bool = False):
         """
         Emergency cleanup when translation is stopped by user.
-        Deletes intermediate artifacts to free up space while keeping translation_debug.log.
+        Deletes intermediate artifacts while keeping translation_debug.log and error.log.
         """
         result = CleanupManager.cleanup_after_error(
             output_dir=output_dir,

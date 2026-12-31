@@ -1,4 +1,4 @@
-"""
+r"""
 docx_emailurlcheck_6.py
 
 In-place cleaner for DOCX:
@@ -8,7 +8,7 @@ In-place cleaner for DOCX:
 
 Usage (from another script):
     from docx_emailurlcheck_6 import process_docx_inplace
-    process_docx_inplace("./samples/docx/file.docx", "./samples/docx/logs/removed_emails.log")
+    process_docx_inplace(r"path\to\file.docx", r"path\to\logs\removed_emails.log")
 """
 
 import re

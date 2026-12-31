@@ -61,6 +61,8 @@ REQUIREMENT_IMPORTS = {
 IMPORT_TO_REQUIREMENT = {
     "docx": "python-docx",
     "win32com": "pywin32",
+    "win32api": "pywin32",
+    "win32wnet": "pywin32",
     "win32process": "pywin32",
     "pythoncom": "pywin32",
 }
@@ -652,17 +654,25 @@ class SafeFunctionBehaviorTests(unittest.TestCase):
     def test_api_key_provider_reads_configured_file_and_handles_missing_file(self):
         module = require_module("translation_release.api_key_provider")
         provider = module.APIKeyProvider
-        old_path = provider._local_path
-        try:
-            with tempfile.TemporaryDirectory(prefix="release_key_test_") as tmp:
-                key_path = Path(tmp) / "api_key_deepl.txt"
-                key_path.write_text("secret-key\n", encoding="utf-8")
-                provider._local_path = str(key_path)
-                self.assertEqual(provider.get_key(), "secret-key")
-                provider._local_path = str(Path(tmp) / "missing.txt")
+        from unittest.mock import patch
+        import os
+        with tempfile.TemporaryDirectory(prefix="release_key_test_") as tmp, patch.dict(os.environ):
+            os.environ.pop("DEEPL_API_KEY", None)
+            os.environ.pop("DEEPL_API_KEY_FILE", None)
+            key_path = Path(tmp) / "api_key_deepl.txt"
+            config = Path(tmp) / "config.txt"
+            with patch.object(provider, "_local_path", str(key_path)), patch.object(
+                provider, "_default_key_file", config
+            ):
                 self.assertIsNone(provider.get_key())
-        finally:
-            provider._local_path = old_path
+                key_path.write_text("secret-key\n", encoding="utf-8")
+                self.assertEqual(provider.get_key(), "secret-key")
+                config.write_text("config-key", encoding="utf-8")
+                self.assertEqual(provider.get_key(), "config-key")
+                os.environ["DEEPL_API_KEY_FILE"] = str(key_path)
+                self.assertEqual(provider.get_key(), "secret-key")
+                os.environ["DEEPL_API_KEY"] = "env-key"
+                self.assertEqual(provider.get_key(), "env-key")
 
     def test_logger_writer_forwards_non_empty_lines_only(self):
         module = require_module("translation_release.TranslationLogger")
@@ -835,8 +845,8 @@ class DocxXmlHelperTests(unittest.TestCase):
                         "translation": 'MARKING! "Potential bonding!"',
                     },
                     {
-                        "original": "HABEN SIE FRAGEN? WIR HELFEN IHNEN BEI ALLEN FRAGEN RUND UM UNSERE PRODUKTE GERNE WEITER",
-                        "translation": "ANY QUESTIONS? WE WILL GLADLY HELP YOU WITH ALL QUESTIONS ABOUT OUR PRODUCTS",
+                        "original": "HABEN SIE FRAGEN? WIR VON EXAMPLE HELFEN IHNEN BEI ALLEN FRAGEN RUND UM UNSERE PRODUKTE GERNE WEITER",
+                        "translation": "ANY QUESTIONS? WE AT EXAMPLE WILL GLADLY HELP YOU WITH ALL QUESTIONS ABOUT OUR PRODUCTS",
                     },
                 ]),
                 encoding="utf-8",
@@ -846,9 +856,9 @@ class DocxXmlHelperTests(unittest.TestCase):
             self.assertEqual(segment_replacer._translate_text("KENNZEICHNUNG!"), "MARKING!")
             self.assertEqual(
                 segment_replacer._translate_text(
-                    "WIR HELFEN IHNEN BEI ALLEN FRAGEN RUND UM UNSERE PRODUKTE GERNE WEITER"
+                    "WIR VON EXAMPLE HELFEN IHNEN BEI ALLEN FRAGEN RUND UM UNSERE PRODUKTE GERNE WEITER"
                 ),
-                "WE WILL GLADLY HELP YOU WITH ALL QUESTIONS ABOUT OUR PRODUCTS",
+                "WE AT EXAMPLE WILL GLADLY HELP YOU WITH ALL QUESTIONS ABOUT OUR PRODUCTS",
             )
 
             etree = require_module("lxml.etree")

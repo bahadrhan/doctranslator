@@ -6,10 +6,15 @@ import sys
 import gc
 import time
 import difflib
+from copy import deepcopy
 from docx import Document
 from tqdm import tqdm
 from zipfile import ZipFile
 from lxml import etree
+try:
+    from .replacement_case import apply_replacement_case
+except ImportError:
+    from replacement_case import apply_replacement_case
 try:
     from .word_automation import create_word_application, open_word_document, quit_word_application
 except ImportError:
@@ -18,6 +23,29 @@ except ImportError:
 class DocxTranslator:
  
     _FAST_MARKERS = (b"txbxContent", b"txBody", b"textbox", b"AlternateContent", b"sdtContent")
+    _SUPERSCRIPT_MAP = str.maketrans({
+        "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074",
+        "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079",
+        "+": "\u207a", "-": "\u207b", "=": "\u207c", "(": "\u207d", ")": "\u207e",
+        "n": "\u207f","⁻": "\u207b",
+    })
+    _SUBSCRIPT_MAP = str.maketrans({
+        "0": "\u2080", "1": "\u2081", "2": "\u2082", "3": "\u2083", "4": "\u2084",
+        "5": "\u2085", "6": "\u2086", "7": "\u2087", "8": "\u2088", "9": "\u2089",
+        "+": "\u208a", "-": "\u208b", "=": "\u208c", "(": "\u208d", ")": "\u208e",
+        "a": "\u2090", "e": "\u2091", "h": "\u2095", "i": "\u1d62", "j": "\u2c7c",
+        "k": "\u2096", "l": "\u2097", "m": "\u2098", "n": "\u2099", "o": "\u2092",
+        "p": "\u209a", "r": "\u1d63", "s": "\u209b", "t": "\u209c", "u": "\u1d64",
+        "v": "\u1d65", "x": "\u2093",
+    })
+    _VERT_ALIGN_ARTIFACT_CHARS = (
+        "\u061c\u061f\u200e\u200f\u202a\u202b\u202c\u202d\u202e"
+        "\u207a\u207b\u208a\u208b"
+    )
+    _MATH_SYMBOLS = "\u2264\u2265"
+    _SYMBOL_SLOT_CHARS = "\u2264\u2265\uf0a3\uf0b3\u25a1\u2610\u2612\ufffd"
+    _SYMBOL_SLOT_FONTS = ("cambria math", "symbol")
+    _FOLLOW_NEIGHBOR_FORMAT_PUNCTUATION = {":", ";"}
 
     def __init__(self, input_docx_path, translation_json_path, output_docx_path, target_lang=None, log_dir=None):
         self.input_docx = input_docx_path
@@ -211,6 +239,62 @@ class DocxTranslator:
             return False
         return self._make_key(original) == self._make_key(translation)
 
+    @staticmethod
+    def _repair_symbol_encoding(text):
+        if not text:
+            return text
+
+        replacements = {
+            "\u00e2\u2030\u00a4": "\u2264",
+            "\u00e2\u2030\u00a5": "\u2265",
+            "\u00c2\u00b1": "\u00b1",
+            "\u00c2\u00b0": "\u00b0",
+            "\u00c2\u00b5": "\u00b5",
+            "\u00ce\u00a9": "\u03a9",
+            "\u00c3\u00b7": "\u00f7",
+            "\u00c3\u2014": "\u00d7",
+            "\uf0a3": "\u2264",
+            "\uf0b3": "\u2265",
+            "\u00e2\u20ac\u00a2": "\u2022",
+            "\u00e2\u20ac\u201c": "\u2013",
+            "\u00e2\u20ac\u201d": "\u2014",
+            "\u00ef\u00bc\u0161": "\uff1a",
+        }
+
+        repaired = str(text)
+        for bad, good in replacements.items():
+            repaired = repaired.replace(bad, good)
+        return repaired
+
+    def _restore_unicode_special_symbols(self, original, translated):
+        if not original or not translated:
+            return translated
+
+        original_fixed = self._repair_symbol_encoding(original)
+        result = self._repair_symbol_encoding(translated)
+
+        symbol_replacements = []
+        if "\u2264" in original_fixed or "<=" in original_fixed:
+            symbol_replacements.append((r"<=|[\u25a1\u2610\u2612\ufffd\uf0a3](?=\s*\d)", "\u2264"))
+        if "\u2265" in original_fixed or ">=" in original_fixed:
+            symbol_replacements.append((r">=|[\u25a1\u2610\u2612\ufffd\uf0b3](?=\s*\d)", "\u2265"))
+        if "\u00b1" in original_fixed:
+            symbol_replacements.append((r"\+/-|\+-", "\u00b1"))
+        if "\u00b0" in original_fixed:
+            symbol_replacements.append((r"(?<=\d)\s*deg\b", "\u00b0"))
+        if "\u00b5" in original_fixed:
+            symbol_replacements.append((r"(?<=\d)\s*u\b", "\u00b5"))
+
+        for pattern, replacement in symbol_replacements:
+            result = re.sub(pattern, replacement, result, flags=re.IGNORECASE)
+
+        special_chars = set("\u2264\u2265\u00b1\u00b0\u00b5\u03a9\u00f7\u00d7\u2022\u2013\u2014")
+        merged = list(result)
+        for idx, ch in enumerate(result):
+            if idx < len(original_fixed) and original_fixed[idx] in special_chars and ch in special_chars:
+                merged[idx] = original_fixed[idx]
+        return "".join(merged)
+
     def _normalize_label_prefix(self, text):
         text = re.sub(r'^(Tab\.?|Abb\.?)\s*[:：]?', lambda m: m.group(1) + '.:', text, flags=re.IGNORECASE)
         return text
@@ -236,6 +320,19 @@ class DocxTranslator:
         if re.match(r'^[\-•‣]\s', normalized):
             normalized = normalized[0] + normalized[2:]
         return normalized.replace(" ", "").lower()
+
+    @staticmethod
+    def _contains_arabic(text):
+        return bool(re.search(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]', text))
+
+    def _translation_allowed(self, original, translation):
+        if not original or not translation:
+            return True
+        if self.target_lang and self.target_lang.startswith("AR"):
+            return True
+        if self._contains_arabic(translation) and not self._contains_arabic(original):
+            return False
+        return True
 
     def _fuzzy_key_search(self, key):
         possible_keys = list(self.translations_by_key.keys())
@@ -332,13 +429,19 @@ class DocxTranslator:
                 self.untranslated.append({"original": text, "key": key})
             return text
 
+        restored_translation = self._restore_unicode_special_symbols(text, translated)
+        if not self._translation_allowed(text, restored_translation):
+            if log_untranslated and text.strip() and not text.strip().isspace():
+                self.untranslated.append({"original": text, "key": key, "skipped_translation": restored_translation})
+            return text
+
         self.match_log.append({
             "original": text,
             "normalized_key": key,
             "match_type": match_type or "direct",
-            "translation": translated
+            "translation": restored_translation
         })
-        return translated
+        return restored_translation
 
 
 
@@ -346,6 +449,12 @@ class DocxTranslator:
 
         for run in paragraph.runs:
             if run._element.xpath('.//*[local-name()="drawing"]'):
+                return True
+        return False
+
+    def _para_has_vert_align(self, paragraph) -> bool:
+        for run in paragraph.runs:
+            if self._run_has_vert_align(run):
                 return True
         return False
 
@@ -452,6 +561,498 @@ class DocxTranslator:
             node.text = ""
 
         return True
+
+    def _marker_text_candidates(self, marker_text, align_value=None):
+        if not marker_text:
+            return []
+
+        candidates = []
+
+        def add(value):
+            if value and value not in candidates:
+                candidates.append(value)
+
+        marker_text = str(marker_text)
+        normalized = unicodedata.normalize("NFKC", marker_text)
+        align_value = (align_value or "").lower()
+
+        add(marker_text)
+        add(normalized)
+
+        if align_value == "superscript":
+            add(normalized.translate(self._SUPERSCRIPT_MAP))
+        elif align_value == "subscript":
+            add(normalized.translate(self._SUBSCRIPT_MAP))
+        else:
+            add(normalized.translate(self._SUPERSCRIPT_MAP))
+            add(normalized.translate(self._SUBSCRIPT_MAP))
+
+        return candidates
+
+    def _find_marker_in_translation(self, translated_text, marker_text, align_value, start):
+        best = None
+        for candidate in self._marker_text_candidates(marker_text, align_value):
+            idx = translated_text.find(candidate, start)
+            if idx < 0:
+                continue
+            if best is None or idx < best[0] or (idx == best[0] and len(candidate) > len(best[1])):
+                best = (idx, candidate)
+        return best
+
+    @staticmethod
+    def _marker_allows_sign(marker_text):
+        return bool(re.search(r"[\+\-\u2212\u207a\u207b\u208a\u208b]", marker_text or ""))
+
+    def _strip_unwanted_marker_artifacts(self, text, marker_text, side):
+        if not text or self._marker_allows_sign(marker_text):
+            return text
+        chars = re.escape(self._VERT_ALIGN_ARTIFACT_CHARS)
+        if side == "before":
+            return re.sub(fr"[{chars}]+$", "", text)
+        return re.sub(fr"^[{chars}]+", "", text)
+
+    def _first_math_symbol(self, text):
+        for idx, ch in enumerate(text or ""):
+            if ch in self._MATH_SYMBOLS:
+                return idx, ch
+        return None
+
+    def _run_font_names(self, run):
+        names = []
+        try:
+            if run.font.name:
+                names.append(run.font.name)
+        except Exception:
+            pass
+
+        try:
+            rpr = run._element.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr')
+            if rpr is not None:
+                rfonts = rpr.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rFonts')
+                if rfonts is not None:
+                    for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+                        value = (
+                            rfonts.get(f'{{http://schemas.openxmlformats.org/wordprocessingml/2006/main}}{attr}')
+                            or rfonts.get(attr)
+                        )
+                        if value:
+                            names.append(value)
+        except Exception:
+            pass
+
+        return [name.lower() for name in names if name]
+
+    def _run_looks_like_symbol_slot(self, run):
+        raw_text = run.text or ""
+        repaired_text = self._repair_symbol_encoding(raw_text)
+        if self._run_has_symbol_glyph(run):
+            return True
+
+        stripped = raw_text.strip()
+        if stripped in self._FOLLOW_NEIGHBOR_FORMAT_PUNCTUATION:
+            return False
+        if self._text_has_normal_content(raw_text):
+            return False
+
+        return any(
+            any(slot_font in font_name for slot_font in self._SYMBOL_SLOT_FONTS)
+            for font_name in self._run_font_names(run)
+        )
+
+    def _run_has_symbol_glyph(self, run):
+        raw_text = run.text or ""
+        repaired_text = self._repair_symbol_encoding(raw_text)
+        return (
+            any(ch in repaired_text for ch in self._MATH_SYMBOLS)
+            or any(ch in raw_text for ch in self._SYMBOL_SLOT_CHARS)
+            or (("<=" in raw_text or ">=" in raw_text) and not self._text_has_normal_content(raw_text))
+        )
+
+    def _run_is_symbol_spacing_slot(self, run):
+        raw_text = run.text or ""
+        if raw_text.strip():
+            return False
+        return any(
+            any(slot_font in font_name for slot_font in self._SYMBOL_SLOT_FONTS)
+            for font_name in self._run_font_names(run)
+        )
+
+    def _best_symbol_slot_run_index(self, runs):
+        candidates = [idx for idx, run in enumerate(runs) if self._run_looks_like_symbol_slot(run)]
+        if not candidates:
+            return None
+
+        glyph_candidates = [idx for idx in candidates if self._run_has_symbol_glyph(runs[idx])]
+        if glyph_candidates:
+            candidates = glyph_candidates
+
+        original = "".join(self._repair_symbol_encoding(run.text or "") for run in runs)
+        original_symbol = self._first_math_symbol(original)
+        if not original_symbol:
+            return candidates[0]
+
+        symbol_pos, _ = original_symbol
+        cursor = 0
+        best_idx = candidates[0]
+        best_distance = None
+        for idx, run in enumerate(runs):
+            run_len = len(self._repair_symbol_encoding(run.text or ""))
+            if idx in candidates:
+                midpoint = cursor + max(run_len, 1) / 2
+                distance = abs(midpoint - symbol_pos)
+                if best_distance is None or distance < best_distance:
+                    best_idx = idx
+                    best_distance = distance
+            cursor += run_len
+
+        return best_idx
+
+    def _set_exact_text_into_runs_plain(self, runs, text, refresh=True):
+        if not runs:
+            return False
+
+        text = text or ""
+        if len(runs) == 1:
+            runs[0].text = text
+            if refresh:
+                self._refresh_replaced_run_properties(runs)
+            return True
+
+        original_lengths = [len(run.text or "") for run in runs]
+        idx = 0
+        for run_idx, run in enumerate(runs):
+            if run_idx == len(runs) - 1:
+                chunk = text[idx:]
+            else:
+                chunk = text[idx:idx + original_lengths[run_idx]]
+            run.text = chunk
+            idx += len(chunk)
+
+        if refresh:
+            self._refresh_replaced_run_properties(runs)
+        return True
+
+    def _set_text_using_existing_symbol_slot(self, runs, text):
+        symbol_match = self._first_math_symbol(text)
+        if not symbol_match:
+            return False
+
+        slot_idx = self._best_symbol_slot_run_index(runs)
+        if slot_idx is None:
+            return False
+
+        symbol_pos, symbol = symbol_match
+        before_text = text[:symbol_pos]
+        after_text = text[symbol_pos + len(symbol):]
+        before_runs = runs[:slot_idx]
+        symbol_run = runs[slot_idx]
+        after_runs = runs[slot_idx + 1:]
+        before_spacing_runs = []
+        after_spacing_runs = []
+
+        while before_runs and self._run_is_symbol_spacing_slot(before_runs[-1]):
+            before_spacing_runs.append(before_runs.pop())
+        if before_text and not before_runs and before_spacing_runs:
+            before_runs.extend(reversed(before_spacing_runs))
+            before_spacing_runs = []
+
+        while after_runs and self._run_is_symbol_spacing_slot(after_runs[0]):
+            after_spacing_runs.append(after_runs.pop(0))
+        if after_text and not after_runs and after_spacing_runs:
+            after_runs.extend(after_spacing_runs)
+            after_spacing_runs = []
+
+        if before_text and not before_runs:
+            return False
+        if after_text and not after_runs:
+            return False
+
+        if before_runs:
+            self._set_exact_text_into_runs_plain(before_runs, before_text, refresh=False)
+        for run in before_spacing_runs:
+            run.text = ""
+        symbol_run.text = symbol
+        for run in after_spacing_runs:
+            run.text = ""
+        if after_runs:
+            self._set_exact_text_into_runs_plain(after_runs, after_text, refresh=False)
+
+        self._refresh_replaced_run_properties(runs)
+        return True
+
+    def _set_exact_text_into_runs(self, runs, text):
+        if self._set_text_using_existing_symbol_slot(runs, text or ""):
+            return True
+        return self._set_exact_text_into_runs_plain(runs, text, refresh=True)
+
+    def _set_text_preserving_vert_align_markers(
+        self,
+        runs,
+        translated_text,
+        has_vert_align,
+        get_text,
+        get_align_value,
+        set_text,
+        set_normal_runs_exact,
+    ):
+        markers = []
+        for idx, run in enumerate(runs):
+            if not has_vert_align(run):
+                continue
+            marker_text = get_text(run)
+            if marker_text:
+                markers.append((idx, run, marker_text, get_align_value(run)))
+
+        if not markers:
+            return False
+
+        assignments = []
+        cursor = 0
+        segment_start = 0
+        previous_marker_idx = None
+
+        def previous_visible_char(before_idx):
+            for run in reversed(runs[:before_idx]):
+                text = get_text(run)
+                if text:
+                    return text[-1]
+            return ""
+
+        def next_visible_char(after_idx):
+            for run in runs[after_idx + 1:]:
+                text = get_text(run)
+                if text:
+                    return text[0]
+            return ""
+
+        def trim_marker_boundary_spaces(chunk, left_marker_idx=None, right_marker_idx=None):
+            if left_marker_idx is not None:
+                next_char = next_visible_char(left_marker_idx)
+                if next_char and not next_char.isspace():
+                    chunk = re.sub(r"^\s+", "", chunk)
+            if right_marker_idx is not None:
+                prev_char = previous_visible_char(right_marker_idx)
+                if prev_char and not prev_char.isspace():
+                    chunk = re.sub(r"\s+$", "", chunk)
+            return chunk
+
+        for run_idx, marker_run, marker_text, align_value in markers:
+            found = self._find_marker_in_translation(
+                translated_text,
+                marker_text,
+                align_value,
+                cursor,
+            )
+            if not found:
+                return False
+
+            marker_pos, matched_text = found
+            chunk = translated_text[cursor:marker_pos]
+            chunk = self._strip_unwanted_marker_artifacts(chunk, marker_text, "before")
+            chunk = trim_marker_boundary_spaces(
+                chunk,
+                left_marker_idx=previous_marker_idx,
+                right_marker_idx=run_idx,
+            )
+            normal_runs = [run for run in runs[segment_start:run_idx] if not has_vert_align(run)]
+
+            if normal_runs or chunk.strip():
+                if not normal_runs:
+                    return False
+                assignments.append(("normal", normal_runs, chunk))
+
+            assignments.append(("marker", [marker_run], marker_text))
+            cursor = marker_pos + len(matched_text)
+            if not self._marker_allows_sign(marker_text):
+                while (
+                    cursor < len(translated_text)
+                    and translated_text[cursor] in self._VERT_ALIGN_ARTIFACT_CHARS
+                ):
+                    cursor += 1
+            segment_start = run_idx + 1
+            previous_marker_idx = run_idx
+
+        tail = translated_text[cursor:]
+        if markers:
+            tail = self._strip_unwanted_marker_artifacts(tail, markers[-1][2], "after")
+        tail = trim_marker_boundary_spaces(tail, left_marker_idx=previous_marker_idx)
+        normal_runs = [run for run in runs[segment_start:] if not has_vert_align(run)]
+        if normal_runs or tail.strip():
+            if not normal_runs:
+                return False
+            assignments.append(("normal", normal_runs, tail))
+
+        for kind, assigned_runs, value in assignments:
+            if kind == "normal":
+                set_normal_runs_exact(assigned_runs, value)
+            else:
+                set_text(assigned_runs[0], value)
+
+        return True
+
+    def _set_translated_text_into_runs(self, runs, translated_text, original_text):
+        if not runs:
+            return False
+
+        if self._run_group_has_vert_align(runs):
+            return self._set_text_preserving_vert_align_markers(
+                runs,
+                translated_text,
+                self._run_has_vert_align,
+                lambda run: run.text or "",
+                self._run_vert_align_value,
+                lambda run, value: setattr(run, "text", value),
+                self._set_exact_text_into_runs,
+            )
+
+        leading = re.match(r"^\s*", original_text).group(0)
+        trailing = re.search(r"\s*$", original_text).group(0)
+        translated_core = translated_text
+        if leading or trailing:
+            translated_core = translated_text
+
+        if len(runs) == 1:
+            runs[0].text = leading + translated_core + trailing
+            self._refresh_replaced_run_properties(runs)
+            return True
+
+        if self._first_math_symbol(translated_core):
+            if self._set_text_using_existing_symbol_slot(runs, leading + translated_core + trailing):
+                return True
+
+        original_run_texts = [run.text or "" for run in runs]
+        original_run_texts[0] = original_run_texts[0][len(leading):]
+        if trailing:
+            original_run_texts[-1] = original_run_texts[-1][:-len(trailing)]
+
+        total_chars = sum(len(t) for t in original_run_texts)
+        if total_chars == len(translated_core):
+            idx = 0
+            for i, run in enumerate(runs):
+                chunk_len = len(original_run_texts[i])
+                chunk = translated_core[idx:idx + chunk_len]
+                if i == 0:
+                    run.text = leading + chunk
+                elif i == len(runs) - 1:
+                    run.text = chunk + trailing
+                else:
+                    run.text = chunk
+                idx += chunk_len
+            self._refresh_replaced_run_properties(runs)
+            return True
+
+        if total_chars == 0:
+            runs[0].text = leading + translated_core + trailing
+            for run in runs[1:]:
+                run.text = ""
+            self._refresh_replaced_run_properties(runs)
+            return True
+
+        # Preserve the existing run structure and formatting
+        # by redistributing the translated text across the original runs.
+        idx = 0
+        for i, run in enumerate(runs):
+            chunk_len = len(original_run_texts[i])
+            if i == 0:
+                chunk = translated_core[idx:idx + chunk_len]
+                run.text = leading + chunk
+                idx += len(chunk)
+            elif i == len(runs) - 1:
+                chunk = translated_core[idx:]
+                run.text = chunk + trailing
+                idx = len(translated_core)
+            else:
+                chunk = translated_core[idx:idx + chunk_len]
+                run.text = chunk
+                idx += len(chunk)
+
+        for run in runs[i + 1:]:
+            run.text = ""
+
+        self._refresh_replaced_run_properties(runs)
+        return True
+
+    @classmethod
+    def _text_should_follow_neighbor_format(cls, text):
+        stripped = (text or "").strip()
+        if not stripped:
+            return False
+        return stripped in cls._FOLLOW_NEIGHBOR_FORMAT_PUNCTUATION
+
+    @staticmethod
+    def _text_has_normal_content(text):
+        return any(ch.isalnum() for ch in text or "")
+
+    def _copy_run_properties(self, source_run, target_run):
+        if source_run is target_run or self._run_has_vert_align(target_run):
+            return
+        try:
+            target_rpr = target_run._element.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr')
+            if target_rpr is not None:
+                target_run._element.remove(target_rpr)
+
+            source_rpr = source_run._element.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr')
+            if source_rpr is not None:
+                target_run._element.insert(0, deepcopy(source_rpr))
+        except Exception:
+            pass
+
+    def _nearest_normal_format_run(self, runs, index):
+        for distance in range(1, len(runs)):
+            for candidate_index in (index - distance, index + distance):
+                if candidate_index < 0 or candidate_index >= len(runs):
+                    continue
+                candidate = runs[candidate_index]
+                if self._run_has_vert_align(candidate) or self._run_has_drawing_or_field(candidate):
+                    continue
+                if self._text_has_normal_content(candidate.text or ""):
+                    return candidate
+        return None
+
+    def _align_symbol_punctuation_run_formatting(self, runs):
+        for index, run in enumerate(runs):
+            if self._run_has_vert_align(run) or self._run_has_drawing_or_field(run):
+                continue
+            if not self._text_should_follow_neighbor_format(run.text or ""):
+                continue
+            source = self._nearest_normal_format_run(runs, index)
+            if source is not None:
+                self._copy_run_properties(source, run)
+
+    def _refresh_replaced_run_properties(self, runs):
+        self._align_symbol_punctuation_run_formatting(runs)
+        for run in runs:
+            # Skip vert-aligned runs - they must be preserved exactly as-is
+            if self._run_has_vert_align(run):
+                continue
+            try:
+                rpr = run._element.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr')
+                if rpr is not None:
+                    run._element.remove(rpr)
+                    run._element.insert(0, deepcopy(rpr))
+            except Exception:
+                pass
+
+    def _run_vert_align_value(self, run):
+        try:
+            rpr = run._element.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}rPr')
+            if rpr is None:
+                return None
+            vert_align = rpr.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}vertAlign')
+            if vert_align is None:
+                return None
+            return (
+                vert_align.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val')
+                or vert_align.get('val')
+            )
+        except Exception:
+            return None
+
+    def _run_has_vert_align(self, run):
+        return self._run_vert_align_value(run) is not None
+
+    def _run_group_has_vert_align(self, runs):
+        return any(self._run_has_vert_align(run) for run in runs)
 
     def _replace_field_aware_paragraph(self, p_node, filename, ctx_prefix, body_idx, p_idx):
         static_nodes, field_result_nodes = self._field_aware_text_nodes(p_node)
@@ -560,7 +1161,7 @@ class DocxTranslator:
         except Exception:
             return False
 
-    def _replace_text_in_run_group(self, runs, context=None):
+    def _replace_text_in_run_group(self, runs, context=None, paragraph=None, at_start=False):
         """Translate one consecutive group of plain runs; keep drawings/text boxes untouched."""
         if not runs:
             return False
@@ -571,44 +1172,45 @@ class DocxTranslator:
             return False
 
         translated_text = self._translate_text(stripped, context=context)
+        translated_text = apply_replacement_case(
+            stripped, translated_text, paragraph, self.target_lang, at_start=at_start,
+        )
         if not translated_text or translated_text == stripped:
             return False
 
         translated_text = self._apply_bullet_number_prefix(stripped, translated_text)
 
-        # Preserve simple leading/trailing spacing from the run group.
-        leading = re.match(r"^\s*", original_text).group(0)
-        trailing = re.search(r"\s*$", original_text).group(0)
-        runs[0].text = leading + translated_text + trailing
-        for run in runs[1:]:
-            run.text = ""
-        return True
+        return self._set_translated_text_into_runs(runs, translated_text, original_text)
 
     def _replace_text_in_paragraph_preserving_drawings(self, paragraph, context=None):
         """
-        For paragraphs that contain a drawing/text box, do NOT replace paragraph.runs[0]
-        and clear all other runs. That destroys the text box XML. Instead, translate only
-        consecutive plain text runs outside drawings/fields. This keeps the side ID box and
-        still translates the red headline text on the last page.
+        For paragraphs that contain a drawing/text box or vert-aligned text, do not
+        replace the special runs themselves. Instead, translate only consecutive plain
+        text runs outside drawings/fields/vertAlign runs.
         """
         changed = False
         group = []
+        at_start = True
 
         for run in paragraph.runs:
-            if self._run_has_drawing_or_field(run):
-                if self._replace_text_in_run_group(group, context=context):
+            if self._run_has_drawing_or_field(run) or self._run_has_vert_align(run):
+                if self._replace_text_in_run_group(group, context=context, paragraph=paragraph, at_start=at_start):
                     changed = True
+                # Later fragments may begin inside a sentence.
+                at_start = False
                 group = []
                 continue
 
             if run.text:
                 group.append(run)
             else:
-                if self._replace_text_in_run_group(group, context=context):
+                if self._replace_text_in_run_group(group, context=context, paragraph=paragraph, at_start=at_start):
                     changed = True
+                if group:
+                    at_start = False
                 group = []
 
-        if self._replace_text_in_run_group(group, context=context):
+        if self._replace_text_in_run_group(group, context=context, paragraph=paragraph, at_start=at_start):
             changed = True
 
         return changed
@@ -631,12 +1233,13 @@ class DocxTranslator:
             return
 
         translated_text = self._translate_text(original_text, context=context)
+        translated_text = apply_replacement_case(
+            original_text, translated_text, paragraph, self.target_lang,
+        )
         if translated_text and translated_text != original_text:
             translated_text = self._apply_bullet_number_prefix(original_text, translated_text)
             if paragraph.runs:
-                paragraph.runs[0].text = translated_text
-                for run in paragraph.runs[1:]:
-                    run.text = ""
+                self._set_translated_text_into_runs(paragraph.runs, translated_text, original_text)
 
 
     def _process_document(self):
@@ -709,6 +1312,271 @@ class DocxTranslator:
             n.text = ""
         return True
 
+    def _xml_run_text(self, run_node):
+        return "".join(
+            node.text or ""
+            for node in run_node.xpath(".//*[local-name()='t']")
+        )
+
+    def _set_xml_run_text(self, run_node, text):
+        nodes = run_node.xpath(".//*[local-name()='t']")
+        if not nodes:
+            return False
+        nodes[0].text = text or ""
+        for node in nodes[1:]:
+            node.text = ""
+        return True
+
+    def _direct_child_by_local_name(self, node, local_name):
+        for child in node:
+            if self._local_name(child) == local_name:
+                return child
+        return None
+
+    def _copy_xml_run_properties(self, source_run, target_run):
+        if source_run is target_run or self._xml_run_has_vert_align(target_run):
+            return
+        try:
+            if etree.QName(source_run).namespace != etree.QName(target_run).namespace:
+                return
+
+            target_rpr = self._direct_child_by_local_name(target_run, "rPr")
+            if target_rpr is not None:
+                target_run.remove(target_rpr)
+
+            source_rpr = self._direct_child_by_local_name(source_run, "rPr")
+            if source_rpr is not None:
+                target_run.insert(0, deepcopy(source_rpr))
+        except Exception:
+            pass
+
+    def _nearest_normal_format_xml_run(self, runs, index):
+        for distance in range(1, len(runs)):
+            for candidate_index in (index - distance, index + distance):
+                if candidate_index < 0 or candidate_index >= len(runs):
+                    continue
+                candidate = runs[candidate_index]
+                if self._xml_run_has_vert_align(candidate):
+                    continue
+                if self._text_has_normal_content(self._xml_run_text(candidate)):
+                    return candidate
+        return None
+
+    def _align_xml_symbol_punctuation_run_formatting(self, runs):
+        for index, run in enumerate(runs):
+            if self._xml_run_has_vert_align(run):
+                continue
+            if not self._text_should_follow_neighbor_format(self._xml_run_text(run)):
+                continue
+            source = self._nearest_normal_format_xml_run(runs, index)
+            if source is not None:
+                self._copy_xml_run_properties(source, run)
+
+    def _xml_run_font_names(self, run_node):
+        names = []
+        try:
+            rpr = self._direct_child_by_local_name(run_node, "rPr")
+            if rpr is not None:
+                for node in rpr.iter():
+                    name = self._local_name(node)
+                    if name == "rFonts":
+                        for attr in ("ascii", "hAnsi", "cs", "eastAsia"):
+                            value = (
+                                node.get(f'{{http://schemas.openxmlformats.org/wordprocessingml/2006/main}}{attr}')
+                                or node.get(attr)
+                            )
+                            if value:
+                                names.append(value)
+                    elif name in ("latin", "ea", "cs"):
+                        value = node.get("typeface")
+                        if value:
+                            names.append(value)
+        except Exception:
+            pass
+        return [name.lower() for name in names if name]
+
+    def _xml_run_looks_like_symbol_slot(self, run_node):
+        raw_text = self._xml_run_text(run_node)
+        repaired_text = self._repair_symbol_encoding(raw_text)
+        if self._xml_run_has_symbol_glyph(run_node):
+            return True
+
+        stripped = raw_text.strip()
+        if stripped in self._FOLLOW_NEIGHBOR_FORMAT_PUNCTUATION:
+            return False
+        if self._text_has_normal_content(raw_text):
+            return False
+
+        return any(
+            any(slot_font in font_name for slot_font in self._SYMBOL_SLOT_FONTS)
+            for font_name in self._xml_run_font_names(run_node)
+        )
+
+    def _xml_run_has_symbol_glyph(self, run_node):
+        raw_text = self._xml_run_text(run_node)
+        repaired_text = self._repair_symbol_encoding(raw_text)
+        return (
+            any(ch in repaired_text for ch in self._MATH_SYMBOLS)
+            or any(ch in raw_text for ch in self._SYMBOL_SLOT_CHARS)
+            or (("<=" in raw_text or ">=" in raw_text) and not self._text_has_normal_content(raw_text))
+        )
+
+    def _xml_run_is_symbol_spacing_slot(self, run_node):
+        raw_text = self._xml_run_text(run_node)
+        if raw_text.strip():
+            return False
+        return any(
+            any(slot_font in font_name for slot_font in self._SYMBOL_SLOT_FONTS)
+            for font_name in self._xml_run_font_names(run_node)
+        )
+
+    def _best_xml_symbol_slot_run_index(self, runs):
+        candidates = [idx for idx, run in enumerate(runs) if self._xml_run_looks_like_symbol_slot(run)]
+        if not candidates:
+            return None
+
+        glyph_candidates = [idx for idx in candidates if self._xml_run_has_symbol_glyph(runs[idx])]
+        if glyph_candidates:
+            candidates = glyph_candidates
+
+        original = "".join(self._repair_symbol_encoding(self._xml_run_text(run)) for run in runs)
+        original_symbol = self._first_math_symbol(original)
+        if not original_symbol:
+            return candidates[0]
+
+        symbol_pos, _ = original_symbol
+        cursor = 0
+        best_idx = candidates[0]
+        best_distance = None
+        for idx, run in enumerate(runs):
+            run_len = len(self._repair_symbol_encoding(self._xml_run_text(run)))
+            if idx in candidates:
+                midpoint = cursor + max(run_len, 1) / 2
+                distance = abs(midpoint - symbol_pos)
+                if best_distance is None or distance < best_distance:
+                    best_idx = idx
+                    best_distance = distance
+            cursor += run_len
+        return best_idx
+
+    def _set_exact_text_into_xml_runs_plain(self, runs, text, align_formatting=True):
+        if not runs:
+            return False
+
+        text = text or ""
+        if len(runs) == 1:
+            return self._set_xml_run_text(runs[0], text)
+
+        original_lengths = [len(self._xml_run_text(run)) for run in runs]
+        idx = 0
+        changed = False
+        for run_idx, run in enumerate(runs):
+            if run_idx == len(runs) - 1:
+                chunk = text[idx:]
+            else:
+                chunk = text[idx:idx + original_lengths[run_idx]]
+            changed = self._set_xml_run_text(run, chunk) or changed
+            idx += len(chunk)
+
+        if align_formatting:
+            self._align_xml_symbol_punctuation_run_formatting(runs)
+        return changed
+
+    def _set_xml_text_using_existing_symbol_slot(self, runs, text):
+        symbol_match = self._first_math_symbol(text)
+        if not symbol_match:
+            return False
+
+        slot_idx = self._best_xml_symbol_slot_run_index(runs)
+        if slot_idx is None:
+            return False
+
+        symbol_pos, symbol = symbol_match
+        before_text = text[:symbol_pos]
+        after_text = text[symbol_pos + len(symbol):]
+        before_runs = runs[:slot_idx]
+        symbol_run = runs[slot_idx]
+        after_runs = runs[slot_idx + 1:]
+        before_spacing_runs = []
+        after_spacing_runs = []
+
+        while before_runs and self._xml_run_is_symbol_spacing_slot(before_runs[-1]):
+            before_spacing_runs.append(before_runs.pop())
+        if before_text and not before_runs and before_spacing_runs:
+            before_runs.extend(reversed(before_spacing_runs))
+            before_spacing_runs = []
+
+        while after_runs and self._xml_run_is_symbol_spacing_slot(after_runs[0]):
+            after_spacing_runs.append(after_runs.pop(0))
+        if after_text and not after_runs and after_spacing_runs:
+            after_runs.extend(after_spacing_runs)
+            after_spacing_runs = []
+
+        if before_text and not before_runs:
+            return False
+        if after_text and not after_runs:
+            return False
+
+        if before_runs:
+            self._set_exact_text_into_xml_runs_plain(before_runs, before_text, align_formatting=False)
+        for run in before_spacing_runs:
+            self._set_xml_run_text(run, "")
+        self._set_xml_run_text(symbol_run, symbol)
+        for run in after_spacing_runs:
+            self._set_xml_run_text(run, "")
+        if after_runs:
+            self._set_exact_text_into_xml_runs_plain(after_runs, after_text, align_formatting=False)
+
+        self._align_xml_symbol_punctuation_run_formatting(runs)
+        return True
+
+    def _set_exact_text_into_xml_runs(self, runs, text):
+        if self._set_xml_text_using_existing_symbol_slot(runs, text or ""):
+            return True
+        return self._set_exact_text_into_xml_runs_plain(runs, text, align_formatting=True)
+
+    def _xml_run_vert_align_value(self, run_node):
+        try:
+            for rpr in run_node.xpath("./*[local-name()='rPr']"):
+                vert_align = rpr.find('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}vertAlign')
+                if vert_align is not None:
+                    return (
+                        vert_align.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val')
+                        or vert_align.get('val')
+                    )
+
+                baseline = rpr.get("baseline")
+                if baseline is not None:
+                    baseline_value = int(baseline)
+                    if baseline_value > 0:
+                        return "superscript"
+                    if baseline_value < 0:
+                        return "subscript"
+        except Exception:
+            return None
+
+        return None
+
+    def _xml_run_has_vert_align(self, run_node):
+        return self._xml_run_vert_align_value(run_node) is not None
+
+    def _set_translated_text_into_xml_runs(self, runs, translated_text):
+        if not runs:
+            return False
+
+        if any(self._xml_run_has_vert_align(run) for run in runs):
+            return self._set_text_preserving_vert_align_markers(
+                runs,
+                translated_text,
+                self._xml_run_has_vert_align,
+                self._xml_run_text,
+                self._xml_run_vert_align_value,
+                self._set_xml_run_text,
+                self._set_exact_text_into_xml_runs,
+            )
+
+        return self._set_exact_text_into_xml_runs(runs, translated_text)
+
     def _replace_in_paragraph_like_node(self, p_node, filename, ctx_prefix, body_idx, p_idx):
         if self._has_nested_paragraph(p_node):
             return False
@@ -722,7 +1590,17 @@ class DocxTranslator:
                 p_idx,
             )
 
-        texts = self._texts_localname(p_node, "t")
+        runs = [
+            run
+            for run in self._runs_in_this_paragraph(p_node)
+            if self._xml_run_text(run)
+        ]
+
+        if runs:
+            texts = [self._xml_run_text(run) for run in runs]
+        else:
+            texts = self._texts_localname(p_node, "t")
+
         if not texts:
             return False
         original = "".join(texts).strip()
@@ -733,11 +1611,15 @@ class DocxTranslator:
 
         ctx = f"{filename.replace('/', '_')}.{ctx_prefix}{body_idx}.p{p_idx}"
         translated = self._translate_text(original, context=ctx, log_untranslated=False)
+        translated = apply_replacement_case(original, translated, p_node, self.target_lang)
         if not translated or translated == original:
             return False
 
         translated = self._apply_bullet_number_prefix(original, translated)
-        changed = self._set_texts_localname(p_node, "t", translated)
+        if runs:
+            changed = self._set_translated_text_into_xml_runs(runs, translated)
+        else:
+            changed = self._set_texts_localname(p_node, "t", translated)
         if changed:
             ctx = f"{filename.replace('/', '_')}.{ctx_prefix}{body_idx}.p{p_idx}"
             self.match_log.append({
@@ -878,8 +1760,6 @@ class DocxTranslator:
                 except Exception:
                     pass
                 os.rename(temp_zip, self.output_docx)
-
-
 
     def _update_fields_and_toc(self):
         print("Updating fields and TOC...")
